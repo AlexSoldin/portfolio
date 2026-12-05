@@ -27,6 +27,10 @@ h3 {
   --foreground: #1a1a1a;
   --muted: #57534e;
   --border: rgba(0, 0, 0, 0.1);
+  /* Tiles are a lighter sheet of the same paper; translucent so the grain shows through */
+  --tile: rgba(255, 255, 255, 0.4);
+  /* Sleeps' purple, for the caterpillar */
+  --sleeps: #8b6ad8;
 
   /* Motion tokens */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -41,6 +45,8 @@ h3 {
   --foreground: #ece9e2;
   --muted: #a39f97;
   --border: rgba(236, 233, 226, 0.1);
+  --tile: rgba(236, 233, 226, 0.03);
+  --sleeps: #a48ce6;
 
   color-scheme: dark;
 }
@@ -143,7 +149,9 @@ body {
   }
 }
 
-.hover-underline:focus-visible::after {
+/* Keyboard focus and the page you're on keep the line drawn */
+.hover-underline:focus-visible::after,
+.hover-underline[aria-current="page"]::after {
   transform: scaleX(1);
   transform-origin: bottom left;
 }

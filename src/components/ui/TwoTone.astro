@@ -1,0 +1,25 @@
+---
+// A two-tone sentence: the italic lead does the heading's job and the rest of the sentence recedes
+interface Props {
+  lead: string;
+  rest?: string;
+  as?: "h1" | "h2" | "p";
+  size?: "sm" | "lg";
+  class?: string;
+}
+
+const { lead, rest, as: Tag = "p", size = "sm", class: className } = Astro.props;
+---
+
+<Tag
+  class:list={[
+    "font-serif tracking-[-0.01em] text-(--foreground)",
+    size === "lg"
+      ? "text-[clamp(2.75rem,6vw,4.75rem)] leading-[1.02]"
+      : "text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.12]",
+    className,
+  ]}
+>
+  <span class="italic">{lead}</span>
+  {rest && <span class="text-(--muted)">{rest}</span>}
+</Tag>

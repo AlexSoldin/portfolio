@@ -1,9 +1,9 @@
 /* Typography Utilities */
 
-/* Label styles - small uppercase text */
+/* Label styles - small uppercase text (11px: the smallest size that stays legible in mono caps) */
 .text-label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.2em;
 }

@@ -1,18 +1,13 @@
 ---
-import BackButton from "@/components/ui/BackButton.astro";
 import CopyButton from "@/components/ui/CopyButton.astro";
 import PageHero from "@/components/ui/PageHero.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
-import { socials } from "@/data/socials";
+import { email, socials } from "@/data/socials";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-
-const email = "alex.soldin@gmail.com";
 ---
 
 <!-- The social links are this page's content, so the footer's copy of them is left off -->
 <BaseLayout title="Get in touch" showFooter={false}>
-  <BackButton slot="nav" />
-
   <main class="relative z-10 flex-1 flex flex-col items-center px-6 pt-16 pb-16">
     <div class="w-full max-w-5xl mx-auto">
       <PageHero title="Get in touch" showBorder={false} />

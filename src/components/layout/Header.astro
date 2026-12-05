@@ -1,5 +1,10 @@
 ---
+const pages = [
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+] as const;
 
+const path = Astro.url.pathname.replace(/\/$/, "");
 ---
 
 <header class="site-header w-full p-8 md:p-12 flex justify-between items-start z-40">
@@ -18,15 +23,28 @@
         >Alex Soldin</a
       >
       <p
-        class="text-[10px] text-(--muted) uppercase tracking-[0.2em] leading-relaxed mt-3 font-mono"
+        class="text-[11px] text-(--muted) uppercase tracking-[0.2em] leading-relaxed mt-3 font-mono"
       >
         Software engineer<br />Amsterdam, NL
       </p>
     </div>
   </div>
 
-  <nav class="flex items-center gap-6">
-    <slot name="nav" />
+  <nav
+    aria-label="Pages"
+    class="flex flex-col items-end gap-4 sm:flex-row sm:items-center sm:gap-7 font-mono text-[11px] uppercase tracking-widest"
+  >
+    {
+      pages.map(({ href, label }) => (
+        <a
+          class="pressable tap-target hover-underline"
+          href={href}
+          aria-current={path === href ? "page" : undefined}
+        >
+          {label}
+        </a>
+      ))
+    }
   </nav>
 </header>
 

@@ -1,0 +1,113 @@
+/* Project pages (/projects/<slug>) */
+.project-grid {
+  display: grid;
+  gap: 8px;
+  margin-top: 3rem;
+}
+
+@media (min-width: 820px) {
+  .project-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.project-shot {
+  margin: 0;
+  padding: 1.25rem 1.25rem 0;
+  justify-content: flex-end;
+}
+
+.project-shot img {
+  width: 100%;
+  aspect-ratio: 1206 / 1900;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 1.1rem 1.1rem 0 0;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.project-play {
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.project-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  box-shadow: 0 0 0 1px var(--border);
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease;
+}
+
+.project-button:active {
+  transform: scale(0.96);
+}
+
+.project-button[data-primary] {
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-button:hover {
+    background: var(--tile);
+  }
+
+  .project-button[data-primary]:hover {
+    background: color-mix(in oklch, var(--foreground) 85%, var(--background));
+  }
+}
+
+.project-prose {
+  display: grid;
+  gap: 1rem 3rem;
+  margin-top: 4rem;
+}
+
+/* Stacked on small screens, so each later section needs room above its label */
+@media (max-width: 819px) {
+  .project-prose h2:not(:first-child) {
+    margin-top: 2rem;
+  }
+}
+
+@media (min-width: 820px) {
+  .project-prose {
+    grid-template-columns: 12rem 1fr;
+    row-gap: 3rem;
+  }
+}
+
+.project-prose :is(p, li) {
+  max-width: 40rem;
+  font-size: 1.1rem;
+  font-weight: 300;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--foreground) 85%, transparent);
+  text-wrap: pretty;
+}
+
+.project-prose :is(p + p, li + li) {
+  margin-top: 0.8em;
+}
+
+.project-prose strong {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-button:active {
+    transform: none;
+  }
+}

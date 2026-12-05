@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Prototype round 4 · Alex Soldin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Manrope:wght@300;400;500&family=Patrick+Hand&display=swap" rel="stylesheet" />
+<meta name="theme-color" content="#f2f0ea" />
+<script>
+  const t0 = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t0);
+</script>
+<style>
+/* ================= The current site's materials (globals.css, typography.css) ================= */
+:root {
+  --background: #f2f0ea;
+  --foreground: #1a1a1a;
+  --muted: #57534e;
+  --border: rgba(0, 0, 0, 0.1);
+  --tile: #f7f6f1;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Manrope", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --hand: "Patrick Hand", "Comic Sans MS", cursive;
+  --sleeps: #8b6ad8;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --background: #141311;
+  --foreground: #ece9e2;
+  --muted: #a39f97;
+  --border: #2a2824;
+  --tile: #1b1a17;
+  --sleeps: #a48ce6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-synthesis: none; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { text-wrap: balance; margin: 0; font-weight: 400; font-size: inherit; }
+p { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+a, button, summary, label { touch-action: manipulation; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 1px solid var(--foreground); outline-offset: 4px; }
+::selection { background: color-mix(in srgb, var(--foreground) 16%, transparent); }
+@media (min-width: 768px) { .md-block { display: block; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.grain-overlay {
+  position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.15; mix-blend-mode: multiply; user-select: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22 opacity=%220.4%22/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .grain-overlay { mix-blend-mode: screen; opacity: 0.06; }
+
+/* Labels: the site's mono voice, nudged from 10px to 11px so they clear the legibility floor */
+.label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--muted); }
+.label-sm { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
+
+.pressable { transition: transform 160ms var(--ease-out), color 150ms ease, opacity 150ms ease; }
+.pressable:active { transform: scale(0.96); }
+.tap-target { position: relative; }
+.tap-target::before { content: ""; position: absolute; top: 50%; left: 50%; width: max(100% + 16px, 44px); height: max(100%, 44px); translate: -50% -50%; }
+.hover-underline { position: relative; }
+.hover-underline::after { content: ""; position: absolute; width: 100%; transform: scaleX(0); height: 1px; bottom: -2px; left: 0; background: currentColor; transform-origin: bottom right; transition: transform 250ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .hover-underline:hover::after { transform: scaleX(1); transform-origin: bottom left; } }
+.hover-underline:focus-visible::after, .hover-underline[aria-current="page"]::after { transform: scaleX(1); transform-origin: bottom left; }
+.arrow { display: inline-block; transition: translate 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .group:hover .arrow { translate: 4px 0; } .group:hover .arrow.west { translate: -4px 0; } }
+
+/* Two-tone sentence: the lead carries the heading, the rest of the sentence recedes */
+.two-tone { font-family: var(--serif); font-size: clamp(2.25rem, 5.5vw, 4.25rem); line-height: 1.04; letter-spacing: -0.01em; max-width: 18em; }
+.two-tone .lead { font-style: italic; }
+.two-tone .rest { color: var(--muted); }
+.two-tone.sm { font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.12; }
+
+/* ================= Shell: the current header, now with page navigation ================= */
+.shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.site-header { view-transition-name: site-header; padding: 2rem; display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 40; }
+@media (min-width: 768px) { .site-header { padding: 2.5rem 3rem 2rem; } }
+.site-header .who { display: flex; flex-direction: column; gap: 1.5rem; }
+.toggle { width: 2.5rem; height: 1.25rem; border-radius: 999px; padding: 0.25rem; background: color-mix(in srgb, var(--foreground) 10%, transparent); transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .toggle:hover { background: color-mix(in srgb, var(--foreground) 15%, transparent); } }
+.toggle:active { transform: scale(0.96); }
+.thumb { display: block; width: 0.75rem; height: 0.75rem; border-radius: 999px; background: var(--foreground); transition: transform 200ms var(--ease-in-out); view-transition-name: theme-thumb; }
+[data-theme="dark"] .thumb { transform: translateX(1.25rem); }
+.site-header .name { font-family: var(--mono); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.03em; }
+.site-header .sub { margin-top: 0.75rem; font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.18em; line-height: 1.7; }
+.site-nav { display: flex; gap: 1.75rem; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; }
+@media (max-width: 520px) { .site-nav { flex-direction: column; align-items: flex-end; gap: 1rem; } }
+main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.page { width: 100%; max-width: 64rem; margin: 0 auto; padding: 3rem 1.5rem 8rem; }
+@media (min-width: 768px) { .page { padding: 4rem 3rem 8rem; } }
+
+/* ================= Tiles: Rex's panels, made of paper ================= */
+.tile { position: relative; background: var(--tile); border-radius: 14px; box-shadow: 0 0 0 1px var(--border); padding: 1.75rem; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.tile .foot { margin-top: auto; padding-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
+.tile .link { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; display: inline-flex; align-items: center; gap: 0.5rem; }
+
+/* ================= Home · Tiles ================= */
+.home-tiles { flex: 1; display: grid; gap: 8px; padding: 0 8px 8px; grid-template-columns: 1fr; }
+@media (min-width: 900px) {
+  .home-tiles { grid-template-columns: 1.65fr 1fr; grid-template-rows: minmax(min-content, 1.15fr) minmax(min-content, 1fr); }
+  .home-tiles.five .bottom-left { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8px; min-height: 0; }
+  .home-tiles.four .bottom-left { display: contents; }
+}
+.home-tiles .bottom-left { display: grid; gap: 8px; }
+.t-hero { justify-content: flex-end; }
+.t-hero h1 { font-size: clamp(2.5rem, 5.4vw, 5rem) !important; }
+.t-now p.body { margin-top: 1rem; font-size: 15px; font-weight: 300; line-height: 1.6; color: color-mix(in srgb, var(--foreground) 85%, transparent); max-width: 36rem; text-wrap: pretty; }
+.t-now p.body strong { font-weight: 400; color: var(--foreground); }
+.t-path ul { margin-top: 1.25rem; display: grid; }
+.t-path li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 1rem; padding: 0.5rem 0; border-top: 1px solid var(--border); }
+.t-path li:last-child { border-bottom: 1px solid var(--border); }
+.t-path .city { font-family: var(--serif); font-style: italic; font-size: 1.35rem; line-height: 1.2; }
+.t-path .past .city { color: var(--muted); }
+.t-path .org { grid-column: 1 / -1; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.t-path .yr { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.08em; white-space: nowrap; }
+.t-contact .mail { margin-top: 1.25rem; display: flex; align-items: center; gap: 0.25rem; }
+.t-contact .email { font-size: clamp(1.25rem, 1.7vw, 1.5rem); }
+.t-contact .socials { display: flex; flex-wrap: wrap; gap: 0.6rem 1.1rem; margin-top: 0.75rem; }
+/* The site's CopyButton: copy and check share one cell and swap with a shrink, fade and blur */
+.copy-button { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; color: var(--muted); transition: color 150ms ease, transform 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .copy-button:hover { color: var(--foreground); } }
+.copy-button:active { transform: scale(0.96); }
+.copy-button svg { grid-area: 1 / 1; width: 1.25rem; height: 1.25rem; transition: scale 200ms var(--ease-out), opacity 200ms var(--ease-out), filter 200ms var(--ease-out); }
+.copy-button .icon-check, .copy-button[data-copied] .icon-copy { scale: 0.3; opacity: 0; filter: blur(3px); }
+.copy-button[data-copied] .icon-check { scale: 1; opacity: 1; filter: blur(0); }
+@media (prefers-reduced-motion: reduce) { .copy-button .icon-check, .copy-button[data-copied] .icon-copy { scale: 1; filter: none; } }
+.t-hero { padding: 2.25rem; }
+.t-hero h1 { font-family: var(--serif); font-style: italic; font-size: clamp(2.25rem, 4.6vw, 4.25rem); line-height: 1.04; letter-spacing: -0.01em; max-width: 13em; }
+.t-hero .dots-wrap { margin: 2rem 0 1.5rem auto; width: min(100%, 34rem); }
+.t-sleeps .head, .p-head { display: flex; gap: 0.9rem; align-items: center; }
+.app-icon { width: 2.5rem; height: 2.5rem; border-radius: 0.6rem; box-shadow: 0 0 0 1px var(--border); flex: none; }
+.t-sleeps .cat-wrap { flex: 1; display: grid; place-items: center; padding: 1rem 0; min-height: 7rem; }
+.t-work ol { list-style: none; margin: 1.25rem 0 1rem; padding: 0; display: grid; gap: 0.6rem; counter-reset: w; }
+.t-work li { counter-increment: w; display: grid; grid-template-columns: 2rem 1fr; align-items: baseline; }
+.t-work li::before { content: "0" counter(w); font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.t-work li a { font-family: var(--serif); font-size: 1.35rem; line-height: 1.2; transition: color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .t-work li a:hover { color: var(--muted); } }
+
+/* ================= Home B · Hero: today's home, with three doors under it ================= */
+.home-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 1.5rem 2rem; gap: 1.75rem; }
+.home-hero h1 { font-family: var(--serif); font-style: italic; font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1.1; letter-spacing: -0.01em; }
+.home-hero .dots-wrap { width: min(100%, 26rem); }
+.doors { width: 100%; max-width: 60rem; display: grid; gap: 8px; grid-template-columns: 1fr; text-align: left; }
+@media (min-width: 760px) { .doors { grid-template-columns: repeat(3, 1fr); } }
+.door { padding: 1.25rem 1.4rem; gap: 0.75rem; transition: transform 160ms var(--ease-out), box-shadow 150ms ease; }
+.door .two-tone.sm { font-size: 1.35rem; }
+@media (hover: hover) and (pointer: fine) { .door:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 25%, transparent); } }
+.door:active { transform: scale(0.98); }
+
+/* ================= Home C · List: hero left, everything you've made on the right ================= */
+.home-list { flex: 1; display: grid; gap: 3rem; padding: 1rem 1.5rem 4rem; max-width: 80rem; width: 100%; margin: 0 auto; }
+@media (min-width: 960px) { .home-list { grid-template-columns: 1fr 1.1fr; gap: 5rem; padding: 2rem 3rem 3rem; align-items: center; } }
+.home-list h1 { font-family: var(--serif); font-style: italic; font-size: clamp(2.25rem, 4.4vw, 4rem); line-height: 1.05; letter-spacing: -0.01em; }
+.home-list .dots-wrap { margin-top: 2rem; width: min(100%, 30rem); }
+
+/* ================= Rows (projects + Coolset work), with the cursor preview ================= */
+.rows-label { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 0.75rem; }
+.row { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: 1rem; align-items: center; padding: 1rem 0; border-top: 1px solid var(--border); width: 100%; }
+.rows > li:last-child > .row, .rows > li:last-child > details > summary.row { border-bottom: 1px solid var(--border); }
+.rows > li:last-child > details[open] > summary.row { border-bottom: 0; }
+.row .blank { width: 2.5rem; height: 2.5rem; border-radius: 0.6rem; display: grid; place-items: center; font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--muted); box-shadow: 0 0 0 1px var(--border); }
+.row .num { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.row .t { font-family: var(--serif); font-size: 1.5rem; line-height: 1.15; transition: color 150ms ease; display: block; }
+.row .l { display: block; font-size: 14px; color: var(--muted); margin-top: 0.15rem; font-weight: 300; }
+.row .y { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.1em; display: flex; gap: 0.75rem; align-items: center; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { a.row:hover .t, summary.row:hover .t { color: var(--muted); } }
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary .plus { transition: rotate 200ms var(--ease-out); }
+details[open] summary .plus { rotate: 45deg; }
+.case-body { padding: 0 0 1.5rem 3.5rem; display: grid; gap: 1rem; font-weight: 300; color: var(--muted); line-height: 1.65; max-width: 44rem; }
+details[open] .case-body { animation: rise 220ms var(--ease-out); }
+.case-body ul { display: grid; gap: 0.3rem; color: var(--foreground); }
+.case-body li::before { content: "— "; color: var(--muted); }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+@keyframes fade { from { opacity: 0; } }
+
+.preview {
+  position: fixed; top: 0; left: 0; z-index: 45; width: 11rem; pointer-events: none;
+  border-radius: 1rem; overflow: hidden; box-shadow: 0 0 0 1px var(--border), 0 18px 40px rgba(0,0,0,0.14), 0 4px 10px rgba(0,0,0,0.06);
+  opacity: 0; scale: 0.92; transition: opacity 180ms ease, scale 220ms var(--ease-out);
+}
+.preview[data-on] { opacity: 1; scale: 1; }
+
+/* ================= Projects + project page ================= */
+.p-intro { margin-bottom: 4rem; }
+.p-sec + .p-sec { margin-top: 4.5rem; }
+.p-hero { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.5rem; align-items: center; margin: 2.5rem 0 2rem; }
+.p-hero .app-icon { width: 4.5rem; height: 4.5rem; border-radius: 1.05rem; }
+.p-hero h1 { font-family: var(--serif); font-style: italic; font-size: clamp(3rem, 8vw, 5rem); line-height: 0.95; }
+.p-hero p { color: var(--muted); font-weight: 300; margin-top: 0.4rem; font-size: 1.05rem; }
+.back { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; display: inline-flex; gap: 0.5rem; align-items: center; }
+.btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.75rem; padding: 0 1.25rem; border-radius: 999px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; box-shadow: 0 0 0 1px var(--border); transition: transform 160ms var(--ease-out), background-color 150ms ease; }
+.btn.primary { background: var(--foreground); color: var(--background); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--tile); } .btn.primary:hover { background: color-mix(in oklch, var(--foreground) 85%, var(--background)); } }
+.btn:active { transform: scale(0.96); }
+.p-grid { display: grid; gap: 8px; margin-top: 3rem; grid-template-columns: 1fr; }
+@media (min-width: 820px) { .p-grid { grid-template-columns: 1fr 1fr 1fr; } .p-grid .play { grid-column: span 1; } }
+.p-grid .shot { padding: 1.25rem 1.25rem 0; justify-content: flex-end; }
+.p-grid .shot img { border-radius: 1.1rem 1.1rem 0 0; box-shadow: 0 0 0 1px var(--border); aspect-ratio: 1206/1900; object-fit: cover; object-position: top; width: 100%; }
+.p-grid .play { justify-content: space-between; gap: 1rem; }
+.p-grid .play .cat-wrap { flex: 1; display: grid; place-items: center; }
+.prose { margin-top: 4rem; display: grid; gap: 3rem; }
+@media (min-width: 820px) { .prose { grid-template-columns: 12rem 1fr; gap: 2rem 3rem; } }
+.prose p, .prose li { font-weight: 300; font-size: 1.1rem; line-height: 1.65; color: color-mix(in srgb, var(--foreground) 85%, transparent); max-width: 40rem; text-wrap: pretty; }
+.prose p + p, .prose li + li { margin-top: 0.8em; }
+.prose strong { font-weight: 500; color: var(--foreground); }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.facts dd { margin: 0.5rem 0 0; font-weight: 300; }
+
+/* ================= Caterpillar: the Sleeps motif, tap to fill a sleep ================= */
+.cat { display: grid; justify-items: center; gap: 0.6rem; user-select: none; -webkit-user-select: none; }
+.cat svg { width: 100%; max-width: 20rem; height: auto; overflow: visible; }
+.cat .ring { fill: var(--tile); stroke: var(--foreground); stroke-width: 2.2; }
+.cat .leg, .cat .ant { stroke: var(--foreground); stroke-width: 2; stroke-linecap: round; fill: none; }
+.cat .hatch { opacity: 0; transform-box: fill-box; transform-origin: center; scale: 0.6; transition: opacity 180ms ease, scale 260ms var(--ease-out); }
+.cat .seg[data-filled] .hatch { opacity: 1; scale: 1; }
+.cat .face { fill: var(--foreground); }
+.cat .smile { fill: none; stroke: var(--foreground); stroke-width: 2; stroke-linecap: round; }
+.cat .hat { opacity: 0; transform-box: fill-box; transform-origin: bottom center; scale: 0.4; translate: 0 6px; transition: opacity 180ms ease, scale 320ms var(--ease-out), translate 320ms var(--ease-out); }
+.cat[data-done] .hat { opacity: 1; scale: 1; translate: 0 0; }
+.cat .count { font-family: var(--hand); font-size: 1.35rem; line-height: 1; color: var(--foreground); }
+.cat .count b { font-weight: 400; color: var(--sleeps); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.cat .hint { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); }
+@media (hover: hover) and (pointer: fine) { .cat:hover .ring.next { stroke-dasharray: 3 3; } }
+
+/* ================= About + contact (today's pages, with the two-tone heading) ================= */
+.tabs-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 3rem; }
+.tab-row { display: flex; gap: 2.5rem; position: relative; }
+.tab-row label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); cursor: pointer; padding-bottom: 0.3rem; border-bottom: 2px solid transparent; transition: color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .tab-row label:hover { color: var(--foreground); } }
+.tab-panels { display: grid; }
+.tab-content { grid-area: 1 / 1; visibility: hidden; opacity: 0; translate: 0 4px; transition: opacity 150ms ease, translate 150ms var(--ease-out), visibility 0s linear 150ms; }
+#t-intro:checked ~ .tab-panels #c-intro, #t-bg:checked ~ .tab-panels #c-bg,
+#t-loc:checked ~ .tab-panels #c-loc, #t-int:checked ~ .tab-panels #c-int, #t-tools:checked ~ .tab-panels #c-tools {
+  visibility: visible; opacity: 1; translate: 0 0; transition: opacity 220ms var(--ease-out) 60ms, translate 220ms var(--ease-out) 60ms, visibility 0s;
+}
+#t-intro:checked ~ .tabs-head label[for="t-intro"], #t-bg:checked ~ .tabs-head label[for="t-bg"],
+#t-loc:checked ~ .tabs-head label[for="t-loc"], #t-int:checked ~ .tabs-head label[for="t-int"], #t-tools:checked ~ .tabs-head label[for="t-tools"] { color: var(--foreground); border-bottom-color: var(--foreground); }
+input[type="radio"]:focus-visible ~ .tabs-head label { outline: none; }
+.about-sec { padding: 4rem 0; border-top: 1px solid var(--border); }
+.story { max-width: 46rem; margin-left: auto; display: grid; gap: 1.5rem; }
+.story p { font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 300; line-height: 1.6; color: color-mix(in srgb, var(--foreground) 90%, transparent); }
+.story.bg p { font-size: 1.05rem; color: color-mix(in srgb, var(--foreground) 80%, transparent); }
+.story strong { font-weight: 400; }
+.timeline { display: grid; gap: 2rem; grid-template-columns: 1fr; }
+@media (min-width: 700px) { .timeline { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .timeline { grid-template-columns: repeat(4, 1fr); } }
+.timeline li { padding-left: 1.5rem; border-left: 1px solid var(--border); display: grid; gap: 0.3rem; }
+.timeline h3 { font-family: var(--serif); font-style: italic; font-size: 1.9rem; }
+.timeline .past h3 { color: var(--muted); }
+.timeline p { font-size: 13px; color: var(--muted); font-weight: 300; }
+.cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3rem 2rem; }
+@media (min-width: 800px) { .cats { grid-template-columns: repeat(4, 1fr); } .cats.three { grid-template-columns: repeat(3, 1fr); } }
+.cats h3 { font-family: var(--serif); font-style: italic; font-size: 1.75rem; color: var(--muted); margin-bottom: 1rem; }
+.cats li { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); line-height: 2.2; }
+.contact-grid { display: grid; gap: 3rem; padding-top: 3rem; border-top: 1px solid var(--border); }
+@media (min-width: 768px) { .contact-grid { grid-template-columns: 1fr 1fr; } }
+.email { font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 3vw, 2.1rem); overflow-wrap: anywhere; }
+.copy { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); margin-left: 1rem; }
+
+/* ================= Motion: one entrance per visit; page swaps crossfade, the app icon travels ================= */
+.enter { animation: enter 420ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.intro-seen .enter { animation: none; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: ease; }
+::view-transition-group(sleeps-icon) { animation-duration: 380ms; animation-timing-function: var(--ease-in-out); }
+::view-transition-group(theme-thumb) { animation-duration: 200ms; animation-timing-function: var(--ease-in-out); }
+.theme-switching .site-header { view-transition-name: none; }
+.theme-switching::view-transition-old(root), .theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter { animation-name: fade; }
+  details[open] .case-body { animation-name: fade; }
+  .tab-content { translate: none !important; }
+  .arrow, .thumb, .toggle, .hover-underline::after { transition-duration: 0ms !important; }
+  .preview { scale: 1; }
+  .cat .hatch, .cat .hat { scale: 1; translate: none; }
+  ::view-transition-group(sleeps-icon) { animation-duration: 0ms; }
+}
+
+/* ================= NoiseToOrder: the site's dots, markup rendered from the real component ================= */
+.noise-to-order { position: relative; display: block; container-type: size; width: 100%; aspect-ratio: 4 / 3; user-select: none; -webkit-user-select: none; touch-action: manipulation; --duration: 2400ms; --easing: var(--ease-in-out); --spread: 1; --arrive: 3000ms; }
+.noise-to-order[data-quick] { --duration: 900ms; --easing: var(--ease-out); --spread: 0.3; --arrive: 1100ms; }
+@media (hover: hover) and (pointer: fine) { .noise-to-order { cursor: pointer; } }
+.noise-to-order:focus-visible { outline: 1px solid var(--foreground); outline-offset: 8px; }
+@media (width >= 48rem) { .noise-to-order { aspect-ratio: 16 / 9; } }
+.dot { position: absolute; top: 0; left: 0; width: 1.5px; height: 1.5px; margin: -0.75px 0 0 -0.75px; border-radius: 9999px; background: var(--foreground); pointer-events: none; translate: var(--sx) var(--sy); opacity: var(--sa); transition: translate var(--duration) var(--easing) calc(var(--delay) * var(--spread)), opacity var(--duration) var(--easing) calc(var(--delay) * var(--spread)); }
+[data-stage="grid"] .dot { translate: var(--gx) var(--gy); opacity: var(--ga); }
+[data-stage="circuit"] .dot { translate: var(--cx) var(--cy); opacity: var(--ca); animation: current 1100ms ease calc(var(--arrive) + var(--current-delay)); }
+[data-stage="network"] .dot { translate: var(--nx) var(--ny); opacity: var(--na); animation: backprop 1100ms ease calc(var(--arrive) + var(--pulse-delay)); }
+@keyframes current { 50% { transform: scale(2.4); } }
+@keyframes backprop { 50% { scale: 2.4; } }
+@media (prefers-reduced-motion: reduce) { .noise-to-order .dot { transition: none; animation: none; } }
+
+/* ================= Picker: harness chrome, verbatim from emil-prototype/PICKER.md ================= */
+.proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; view-transition-name: proto-picker; }
+.proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); will-change: transform; }
+.proto-picker[data-ready] .proto-picker-highlight { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), width 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition: none; } }
+.proto-picker-item { position: relative; display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; transition: color 150ms ease-out; }
+.proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); }
+.proto-picker-item:active { transform: scale(0.97); }
+.proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+.proto-picker-item[data-active] { color: #fff; }
+.proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+.proto-picker-replay { padding: 0 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="grain-overlay" aria-hidden="true"></div>
+<div id="stage"></div>
+
+<nav class="proto-picker" aria-label="Prototype variants">
+  <span class="proto-picker-highlight" aria-hidden="true"></span>
+  <button class="proto-picker-item" data-active aria-current="true">Five tiles</button>
+  <button class="proto-picker-item">Four tiles</button>
+  <span class="proto-picker-divider" aria-hidden="true"></span>
+  <button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>
+</nav>
+<p class="sr" aria-live="polite" id="live"></p>
+
+<script>
+/* ================= Real content ================= */
+const EMAIL = "alex.soldin@gmail.com";
+const socials = [["GitHub", "https://github.com/alexsoldin"], ["LinkedIn", "https://linkedin.com/in/alexandersoldin"], ["X", "https://x.com/alexsoldin"], ["Instagram", "https://instagram.com/alexsoldin"], ["Buy me a coffee", "https://buymeacoffee.com/alexsoldini"]];
+const projects = [
+  { slug: "sleeps", name: "Sleeps", line: "Countdowns drawn as a hand-drawn caterpillar, one circle per sleep.", year: "2026", kind: "iPhone app", icon: "img/sleeps-icon.png", preview: "img/sleeps-list.png", page: true },
+  { slug: "atc", name: "ATC", line: "A cockpit over Linear in the terminal. Each issue starts a Claude Code skill.", year: "2026", kind: "Terminal app" },
+  { slug: "site", name: "This site", line: "Astro on Cloudflare Workers. No client framework, three small scripts.", year: "2026", kind: "Website" },
+];
+const work = [
+  { title: "Feedback reached the roadmap by luck", project: "Moving from Jira to Linear", year: "2025", summary: "Customer insights were scattered across Slack, calls and Jira, and the roadmap couldn’t show who had asked for what. I moved the company to Linear and built one path from an insight, to a roadmap project, to the customer behind it.", outcomes: ["Every insight lands in one triage queue that product owns", "Roadmap projects link to the team projects that deliver them", "Each roadmap item shows the customers who asked for it"] },
+  { title: "A risk three suppliers away is still your risk", project: "Supply chain risk assessments", year: "2025", summary: "Risk research was manual and stopped at direct suppliers. I handed the research to an n8n workflow and modeled the supply chain with upstream and downstream links, so a finding on one supplier reaches every product that depends on it.", outcomes: ["Research runs for each supplier without an analyst starting it", "Findings reach every downstream product automatically", "Each risk score traces back to the source that raised it"] },
+  { title: "Every document type wanted its own table", project: "Data room document model", year: "2024", summary: "The data room stores certificates, policies, reports and more, each with fields of its own. I modeled them with polymorphic inheritance so the app stays typed, and publish every document as one flat object so other services never need the hierarchy.", outcomes: ["New document types ship without changes to consuming services", "One query returns every document for a company", "Downstream services read a stable, versioned contract"] },
+];
+const locations = [["2023 — Present", "Amsterdam", "Coolset", "Founding engineer", true], ["2021 — 2022", "Johannesburg", "Isazi Consulting", "Data scientist turned software engineer"], ["2017 — 2020", "Cape Town", "University of Cape Town", "Electrical and computer engineering"], ["1998 — 2016", "Johannesburg", "King David Linksfield", "Schooling"]];
+const interests = [["Body", ["Pilates", "Squash", "Traveling"]], ["Craft", ["Cooking and baking", "Gaming", "Photography", "Specialty coffee"]], ["Mind", ["Chess", "Puzzles", "Sudoku"]]];
+const toolkit = [["Build", ["Python", "Django", "Celery", "TypeScript", "Swift", "PostgreSQL", "Astro"]], ["Ship", ["Docker", "Terraform", "GitHub Actions"]], ["Run", ["Google Cloud", "Cloudflare", "Firebase", "Sentry", "RevenueCat"]], ["Coordinate", ["Claude", "Grok Bot", "Linear", "Slack", "n8n"]]];
+
+/* ================= Pieces ================= */
+const arrowE = `<span class="arrow" aria-hidden="true">→</span>`;
+const ext = (label, href, cls = "") => `<a class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${label}<span class="sr"> (opens in a new tab)</span></a>`;
+
+function header(route) {
+  const nav = [["#/about", "About"], ["#/contact", "Contact"]];
+  return `<header class="site-header">
+    <div class="who">
+      <button class="toggle tap-target" id="theme-toggle" aria-label="Dark mode" aria-pressed="${document.documentElement.dataset.theme === "dark"}"><span class="thumb"></span></button>
+      <div><a href="#/" class="name tap-target">Alex Soldin</a><p class="sub">Software engineer<br>Amsterdam, NL</p></div>
+    </div>
+    <nav class="site-nav" aria-label="Pages">${nav.map(([h, l]) => `<a class="hover-underline tap-target pressable" href="${h}" ${route.startsWith(h.slice(1)) ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
+  </header>`;
+}
+
+const ICON = (d, cls) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const copyButton = () => `<button type="button" class="copy-button" data-copy="${EMAIL}" aria-label="Copy email address">
+  ${ICON("M8 8V5.5A1.5 1.5 0 0 1 9.5 4h9A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H16M5.5 8h9A1.5 1.5 0 0 1 16 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 18.5v-9A1.5 1.5 0 0 1 5.5 8Z", "icon-copy")}
+  ${ICON("m5 12.5 4.5 4.5L19 7.5", "icon-check")}</button>`;
+
+/* The caterpillar: one ring per sleep, tap to fill the next one */
+function caterpillar(total = 9, filled = 5) {
+  const r = 15, step = 25, w = total * step + r * 2 + 20;
+  const seg = (i) => {
+    const cx = r + 2 + i * step, cy = 36 + (i % 2 ? 2 : -2);
+    return `<g class="seg" data-i="${i}" ${i < filled ? "data-filled" : ""}>
+      <line class="leg" x1="${cx - 5}" y1="${cy + r - 2}" x2="${cx - 7}" y2="${cy + r + 8}"/><line class="leg" x1="${cx + 5}" y1="${cy + r - 2}" x2="${cx + 7}" y2="${cy + r + 8}"/>
+      <circle class="ring ${i === filled ? "next" : ""}" cx="${cx}" cy="${cy}" r="${r}"/>
+      <circle class="hatch" cx="${cx}" cy="${cy}" r="${r - 1.5}" fill="url(#hatch)"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--foreground)" stroke-width="2.2"/></g>`;
+  };
+  const hx = r + 2 + total * step + 4, hy = 32;
+  return `<button class="cat pressable" data-cat data-total="${total}" data-filled="${filled}" aria-label="Fill in tonight’s sleep">
+    <svg viewBox="0 -14 ${w} 80" aria-hidden="true">
+      <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--sleeps)" stroke-width="2.4"/></pattern></defs>
+      ${Array.from({ length: total }, (_, i) => seg(i)).join("")}
+      <line class="leg" x1="${hx - 5}" y1="${hy + r - 1}" x2="${hx - 7}" y2="${hy + r + 9}"/>
+      <path class="ant" d="M${hx - 6} ${hy - r + 2} q-3 -9 -7 -12 M${hx + 6} ${hy - r + 2} q3 -9 7 -12"/>
+      <circle class="ring" cx="${hx}" cy="${hy}" r="${r + 2}"/>
+      <circle class="face" cx="${hx - 5}" cy="${hy - 3}" r="1.9"/><circle class="face" cx="${hx + 5}" cy="${hy - 3}" r="1.9"/>
+      <path class="smile" d="M${hx - 6} ${hy + 5} q6 6 12 0"/>
+      <path class="hat" d="M${hx - 8} ${hy - r - 1} L${hx + 1} ${hy - r - 20} L${hx + 9} ${hy - r + 1} Z" fill="var(--sleeps)" stroke="var(--foreground)" stroke-width="1.8"/>
+    </svg>
+    <span class="count" data-count></span>
+    <span class="hint">Tap to sleep</span>
+  </button>`;
+}
+function paintCat(el) {
+  const total = +el.dataset.total, filled = +el.dataset.filled, left = total - filled;
+  el.querySelectorAll(".seg").forEach((s, i) => { s.toggleAttribute("data-filled", i < filled); s.querySelector(".ring").classList.toggle("next", i === filled); });
+  el.toggleAttribute("data-done", left === 0);
+  el.querySelector("[data-count]").innerHTML = left === 0 ? "It’s today!" : `<b>${left}</b> ${left === 1 ? "sleep" : "sleeps"} to go`;
+  el.querySelector(".hint").textContent = left === 0 ? "Tap to start again" : "Tap to sleep";
+}
+
+const iconImg = (p, size = 40) => `<img class="app-icon" src="${p.icon}" alt="" width="${size}" height="${size}" style="view-transition-name: ${p.slug}-icon">`;
+
+function projectRows() {
+  return projects.map((p) => {
+    const inner = `${p.icon ? iconImg(p) : `<span class="blank" aria-hidden="true">${p.name[0]}</span>`}
+      <span><span class="t">${p.name}</span><span class="l">${p.line}</span></span>
+      <span class="y">${p.year}${p.page ? arrowE : ""}</span>`;
+    return p.page
+      ? `<li><a class="row group" href="#/projects/${p.slug}" data-preview="${p.preview}">${inner}</a></li>`
+      : `<li><div class="row">${inner}</div></li>`;
+  }).join("");
+}
+function workRows() {
+  return work.map((w, i) => `<li><details>
+    <summary class="row"><span class="num">0${i + 1}</span><span><span class="t">${w.title}</span><span class="l">${w.project}</span></span><span class="y">${w.year}<span class="plus" aria-hidden="true">+</span></span></summary>
+    <div class="case-body"><p>${w.summary}</p><ul>${w.outcomes.map((o) => `<li>${o}</li>`).join("")}</ul></div>
+  </details></li>`).join("");
+}
+
+/* ================= Home variants ================= */
+const HERO_LINE = `<span class="md-block">First, understand the problem.</span> Then, build what matters.`;
+function homeTiles(withPath) {
+  const p = projects[0];
+  const path = [["Amsterdam", "Coolset · Founding engineer", "2023–now", true], ["Johannesburg", "Isazi Consulting · Data science to software", "2021–2022"], ["Cape Town", "University of Cape Town · Engineering", "2017–2020"]];
+  const now = `<section class="tile t-now enter" style="--i:2">
+      <p class="two-tone sm"><span class="lead">Now.</span> <span class="rest">Founding engineer at Coolset, Amsterdam.</span></p>
+      <p class="body">I look after the <strong>backend architecture, infrastructure and day-to-day operations</strong> that let the company grow without things falling over. This year that meant moving us from Jira to Linear, modelling supply chain risk three suppliers deep, and growing the engineering team. On the side I build small things of my own, like Sleeps.</p>
+      <div class="foot"><a class="link group pressable hover-underline" href="#/about">${arrowE} More about me</a></div>
+    </section>`;
+  const pathTile = `<section class="tile t-path enter" style="--i:3">
+      <p class="two-tone sm"><span class="lead">Path.</span> <span class="rest">Johannesburg, Cape Town, Amsterdam.</span></p>
+      <ul>${path.map(([c, o, y, isNow]) => `<li class="${isNow ? "" : "past"}"><span class="city">${c}</span><span class="yr">${y}</span><span class="org">${o}</span></li>`).join("")}</ul>
+    </section>`;
+  const contact = `<section class="tile t-contact enter" style="--i:4">
+      <p class="two-tone sm"><span class="lead">Get in touch.</span> <span class="rest">Email is quickest.</span></p>
+      <div class="mail"><a class="email pressable" href="mailto:${EMAIL}">${EMAIL}</a>${copyButton()}</div>
+      <p class="socials">${socials.slice(0, 3).map(([n, h]) => ext(n, h, "label-sm pressable hover-underline tap-target")).join("")}</p>
+      <div class="foot"><a class="link group pressable hover-underline" href="#/contact">${arrowE} Everywhere else</a></div>
+    </section>`;
+  return `<div class="home-tiles ${withPath ? "five" : "four"}">
+    <section class="tile t-hero enter" style="--i:0"><h1>${HERO_LINE}</h1></section>
+    <section class="tile t-sleeps enter" style="--i:1">
+      <div class="head">${iconImg(p)}<p class="two-tone sm"><span class="lead">Sleeps.</span> <span class="rest">An app that counts down the sleeps.</span></p></div>
+      <div class="cat-wrap">${caterpillar(9, 5)}</div>
+      <div class="foot"><a class="link group pressable hover-underline" href="#/projects/sleeps">${arrowE} Read about it</a>${ext("App Store ↗", "https://apps.apple.com/app/sleeps-countdown/id6821360755", "link pressable hover-underline")}</div>
+    </section>
+    <div class="bottom-left">${now}${withPath ? contact : ""}</div>
+    ${withPath ? pathTile : contact}
+  </div>`;
+}
+
+/* ================= Shared pages ================= */
+function projectsPage() {
+  return `<div class="page">
+    <h1 class="two-tone p-intro"><span class="lead">Projects.</span> <span class="rest">Things I’ve built on my own, and problems I’ve owned at Coolset.</span></h1>
+    <section class="p-sec"><h2 class="label rows-label">On the side</h2><ul class="rows">${projectRows()}</ul></section>
+    <section class="p-sec"><h2 class="label rows-label">At Coolset</h2><ul class="rows">${workRows()}</ul></section>
+  </div>`;
+}
+function sleepsPage() {
+  const p = projects[0];
+  return `<div class="page">
+    <a class="back group pressable hover-underline" href="#/"><span class="arrow west" aria-hidden="true">←</span> Back to home</a>
+    <div class="p-hero">${iconImg(p, 72)}<div><h1>Sleeps</h1><p>${p.line}</p></div></div>
+    <div class="btns">
+      ${ext("Download on the App Store ↗", "https://apps.apple.com/app/sleeps-countdown/id6821360755", "btn primary")}
+      ${ext("countingthesleeps.com ↗", "https://countingthesleeps.com", "btn")}
+    </div>
+    <div class="p-grid">
+      <figure class="tile shot" style="margin:0"><img src="img/sleeps-list.png" alt="The countdowns list: each countdown is a caterpillar with one circle filled per sleep" width="1206" height="2622"></figure>
+      <div class="tile play">
+        <p class="label">Try it</p>
+        <div class="cat-wrap">${caterpillar(7, 3)}</div>
+        <p style="font-size:14px;color:var(--muted);font-weight:300">Each night fills one circle. On the day, the caterpillar gets a party hat.</p>
+      </div>
+      <figure class="tile shot" style="margin:0"><img src="img/sleeps-detail.png" alt="A single countdown, “Camping by the lake”, with 26 sleeps to go" width="1206" height="2622"></figure>
+    </div>
+    <div class="prose">
+      <h2 class="label">What it is</h2>
+      <div><p>Sleeps recreates a childhood ritual: a hand-drawn caterpillar weaving across the page, with one circle of its body filled in each day until the thing you’re waiting for arrives.</p>
+      <p>You make a countdown to a date that matters and share its secret link. Anyone with the link, often a child or a grandparent, can open it in a browser with no account and watch the caterpillar fill in day by day. On the day itself, the app shows them your message.</p></div>
+      <h2 class="label">How it’s built</h2>
+      <ul><li><strong>One Cloudflare Worker</strong> serves the marketing site, the share pages and the app’s API, backed by a D1 database.</li>
+      <li><strong>A SwiftUI app</strong> with Home and Lock Screen widgets.</li>
+      <li><strong>The countdown rules are written once, in TypeScript.</strong> The Swift port has to pass golden files generated from them, so the app and the web never disagree about how many sleeps are left.</li></ul>
+    </div>
+  </div>`;
+}
+function aboutPage() {
+  const cats = (list, cls = "") => `<div class="cats ${cls}">${list.map(([h, items]) => `<div><h3>${h}</h3><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul></div>`).join("")}</div>`;
+  return `<div class="page">
+    <h1 class="two-tone" style="margin-bottom:4rem"><span class="lead">About me.</span> <span class="rest">A software engineer in Amsterdam who likes owning a problem from the first conversation to production.</span></h1>
+    <section class="about-sec">
+      <input checked class="sr" id="t-intro" name="story" type="radio"><input class="sr" id="t-bg" name="story" type="radio">
+      <div class="tabs-head"><h2 class="label">The story</h2><div class="tab-row"><label for="t-intro" class="tap-target">Intro</label><label for="t-bg" class="tap-target">Background</label></div></div>
+      <div class="tab-panels">
+        <div class="tab-content story" id="c-intro">
+          <p>I’m a software engineer who builds <strong>reliable systems</strong>. Most of my time goes into backend architecture, infrastructure and the day-to-day operations that let a company grow without things falling over.</p>
+          <p>I’m based in <strong>Amsterdam</strong>, where I’m a founding engineer at <strong>Coolset</strong>, helping grow the engineering team and the infrastructure under it. The work I enjoy most sits between code, product and the business.</p>
+        </div>
+        <div class="tab-content story bg" id="c-bg">
+          <p>I started coding at school in Johannesburg. I picked information technology there and electrical and computer engineering at university. Both were educated guesses that turned out to be the right ones.</p>
+          <p>Software won me over because you can turn an idea into something useful quickly. I get the most out of automating tedious work. Even better is when something people used to complain about becomes something they stop noticing.</p>
+          <p>A lot of the job is people. A new system only works if the team using it trusts it. That’s why I spend time listening to what each team actually needs and explaining the trade-offs in plain terms.</p>
+        </div>
+      </div>
+    </section>
+    <section class="about-sec">
+      <input checked class="sr" id="t-loc" name="orbit" type="radio"><input class="sr" id="t-int" name="orbit" type="radio"><input class="sr" id="t-tools" name="orbit" type="radio">
+      <div class="tabs-head"><h2 class="label">The finer details</h2><div class="tab-row"><label for="t-loc" class="tap-target">Locations</label><label for="t-int" class="tap-target">Interests</label><label for="t-tools" class="tap-target">Tools</label></div></div>
+      <div class="tab-panels">
+        <ul class="tab-content timeline" id="c-loc">${locations.map(([y, c, o, r, now]) => `<li class="${now ? "" : "past"}"><span class="label-sm" style="color:var(--muted)">${y}</span><h3>${c}</h3><p class="label-sm">${o}</p><p>${r}</p></li>`).join("")}</ul>
+        <div class="tab-content" id="c-int">${cats(interests, "three")}</div>
+        <div class="tab-content" id="c-tools">${cats(toolkit)}</div>
+      </div>
+    </section>
+  </div>`;
+}
+function contactPage() {
+  return `<div class="page">
+    <h1 class="two-tone" style="margin-bottom:4rem"><span class="lead">Get in touch.</span> <span class="rest">Email is quickest. I read everything.</span></h1>
+    <div class="contact-grid">
+      <div><p class="label" style="margin-bottom:1rem">Email</p><div style="display:flex;align-items:center;gap:0.5rem"><a class="email pressable" href="mailto:${EMAIL}">${EMAIL}</a>${copyButton()}</div></div>
+      <div><p class="label" style="margin-bottom:1rem">Elsewhere</p><ul style="display:grid;gap:1.6rem">${socials.map(([n, h]) => `<li>${ext(n, h, "label-sm pressable hover-underline tap-target")}</li>`).join("")}</ul></div>
+    </div>
+  </div>`;
+}
+
+/* ================= Router + view transitions ================= */
+const homes = [() => homeTiles(true), () => homeTiles(false)];
+let current = 0;
+let introPlayed = false;
+const stage = document.getElementById("stage");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+function viewFor(route) {
+  if (route.startsWith("/projects/sleeps")) return sleepsPage();
+  if (route.startsWith("/about")) return aboutPage();
+  if (route.startsWith("/contact")) return contactPage();
+  return homes[current]();
+}
+function render({ replay = false } = {}) {
+  const route = location.hash.slice(1) || "/";
+  document.documentElement.classList.toggle("intro-seen", introPlayed && !replay);
+  stage.innerHTML = `<div class="shell">${header(route)}<main>${viewFor(route)}</main></div>`;
+  if (route === "/" ) introPlayed = true;
+  stage.querySelectorAll("[data-cat]").forEach(paintCat);
+  startDots();
+}
+function navigate(withTransition) {
+  if (withTransition && document.startViewTransition && !reduced.matches) {
+    document.startViewTransition(() => { render(); scrollTo(0, 0); });
+  } else { render(); scrollTo(0, 0); }
+}
+addEventListener("hashchange", () => navigate(true));
+
+/* ================= The dots' own script (NoiseToOrder.astro), re-armed on every render ================= */
+const STAGES = ["loose", "grid", "circuit", "network"];
+const HOLD = { loose: 2000, grid: 1800, circuit: 4400, network: 4400 };
+let dotTimers = [];
+function startDots() {
+  dotTimers.forEach(clearTimeout); dotTimers = [];
+  stage.querySelectorAll(".noise-to-order").forEach((art) => {
+    let index = 0;
+    const schedule = (d) => { if (reduced.matches || document.hidden) return; const t = setTimeout(() => show(index + 1, false), d); dotTimers.push(t); };
+    const show = (n, tap) => { index = n % STAGES.length; art.dataset.stage = STAGES[index]; art.toggleAttribute("data-quick", tap); schedule((tap ? 1100 : 3000) + HOLD[STAGES[index]]); };
+    art.addEventListener("click", () => { dotTimers.forEach(clearTimeout); show(index + 1, true); });
+    if (reduced.matches) { art.dataset.stage = "circuit"; return; }
+    schedule(HOLD.loose);
+  });
+}
+
+/* ================= Clicks: theme (circle from the toggle), copy, caterpillar ================= */
+const PAPER = { light: "#f2f0ea", dark: "#141311" };
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", PAPER[t]);
+  document.getElementById("theme-toggle")?.setAttribute("aria-pressed", String(t === "dark"));
+}
+document.addEventListener("click", async (e) => {
+  const toggle = e.target.closest("#theme-toggle");
+  if (toggle) {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    if (!document.startViewTransition || reduced.matches) return applyTheme(next);
+    const r = toggle.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.documentElement.classList.add("theme-switching");
+    const vt = document.startViewTransition(() => applyTheme(next));
+    vt.ready.then(() => document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] }, { duration: 400, easing: "cubic-bezier(0.23, 1, 0.32, 1)", pseudoElement: "::view-transition-new(root)" }));
+    vt.finished.finally(() => document.documentElement.classList.remove("theme-switching"));
+    return;
+  }
+  const cat = e.target.closest("[data-cat]");
+  if (cat) {
+    const total = +cat.dataset.total, filled = +cat.dataset.filled;
+    cat.dataset.filled = filled >= total ? 0 : filled + 1;
+    paintCat(cat);
+    document.getElementById("live").textContent = cat.querySelector("[data-count]").textContent;
+    return;
+  }
+  const copy = e.target.closest("[data-copy]");
+  if (copy) {
+    try { await navigator.clipboard.writeText(copy.dataset.copy); } catch { return; }
+    copy.dataset.copied = ""; document.getElementById("live").textContent = "Email address copied";
+    clearTimeout(copy._t); copy._t = setTimeout(() => { delete copy.dataset.copied; document.getElementById("live").textContent = ""; }, 2000);
+  }
+});
+
+/* ================= Picker wiring, verbatim from PICKER.md (variants = home layouts) ================= */
+const picker = document.querySelector('.proto-picker');
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+const replay = picker.querySelector('.proto-picker-replay');
+function moveHighlight() { const el = items[current]; highlight.style.width = el.offsetWidth + 'px'; highlight.style.transform = `translateX(${el.offsetLeft}px)`; }
+function setActive(i) {
+  if (i < 0 || i >= homes.length) return;
+  current = i;
+  items.forEach((el, j) => { el.toggleAttribute('data-active', j === i); if (j === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+  moveHighlight();
+  const url = new URL(location); url.searchParams.set('v', i + 1); url.hash = "#/"; history.replaceState(null, '', url);
+  render({ replay: true }); scrollTo(0, 0);
+}
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+replay.addEventListener('click', () => render({ replay: true }));
+addEventListener('resize', moveHighlight);
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= homes.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((current + 1) % homes.length);
+  else if (e.key === 'ArrowLeft') setActive((current - 1 + homes.length) % homes.length);
+  else if (e.key === 'r' || e.key === 'R') render({ replay: true });
+});
+current = Math.min(Math.max((parseInt(new URLSearchParams(location.search).get('v'), 10) || 1) - 1, 0), homes.length - 1);
+items.forEach((el, j) => { el.toggleAttribute('data-active', j === current); if (j === current) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+moveHighlight();
+render();
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+</script>
+</body>
+</html>

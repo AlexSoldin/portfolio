@@ -1,0 +1,222 @@
+---
+// Sleeps' caterpillar: one ring per sleep. Tapping fills tonight's ring; when the last fills it gets a party hat.
+interface Props {
+  total: number;
+  filled: number;
+  id: string;
+}
+
+const { total, filled, id } = Astro.props;
+
+const R = 15;
+const STEP = 25;
+const segments = Array.from({ length: total }, (_, index) => ({
+  index,
+  cx: R + 2 + index * STEP,
+  cy: 36 + (index % 2 ? 2 : -2),
+}));
+const head = { x: R + 2 + total * STEP + 4, y: 32 };
+const width = total * STEP + R * 2 + 20;
+const left = total - filled;
+---
+
+<button
+  type="button"
+  class="caterpillar pressable"
+  data-total={total}
+  data-filled={filled}
+  data-done={left === 0 ? "" : undefined}
+  aria-label="Fill in tonight’s sleep"
+>
+  <svg viewBox={`0 -14 ${width} 80`} aria-hidden="true">
+    <defs>
+      <pattern
+        id={`hatch-${id}`}
+        width="6"
+        height="6"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(40)"
+      >
+        <line x1="0" y1="0" x2="0" y2="6" class="hatch-line"></line>
+      </pattern>
+    </defs>
+    {
+      segments.map(({ index, cx, cy }) => (
+        <g class="segment" data-filled={index < filled ? "" : undefined}>
+          <line class="cat-stroke" x1={cx - 5} y1={cy + R - 2} x2={cx - 7} y2={cy + R + 8} />
+          <line class="cat-stroke" x1={cx + 5} y1={cy + R - 2} x2={cx + 7} y2={cy + R + 8} />
+          <circle class="cat-body" cx={cx} cy={cy} r={R} />
+          <circle class="hatch" cx={cx} cy={cy} r={R - 1.5} fill={`url(#hatch-${id})`} />
+          <circle class="cat-line" cx={cx} cy={cy} r={R} />
+        </g>
+      ))
+    }
+    <line class="cat-stroke" x1={head.x - 5} y1={head.y + R - 1} x2={head.x - 7} y2={head.y + R + 9}
+    ></line>
+    <path
+      class="cat-stroke"
+      d={`M${head.x - 6} ${head.y - R + 2} q-3 -9 -7 -12 M${head.x + 6} ${head.y - R + 2} q3 -9 7 -12`}
+    ></path>
+    <circle class="cat-body cat-line" cx={head.x} cy={head.y} r={R + 2}></circle>
+    <circle class="cat-ink" cx={head.x - 5} cy={head.y - 3} r="1.9"></circle>
+    <circle class="cat-ink" cx={head.x + 5} cy={head.y - 3} r="1.9"></circle>
+    <path class="cat-stroke" d={`M${head.x - 6} ${head.y + 5} q6 6 12 0`}></path>
+    <path
+      class="hat"
+      d={`M${head.x - 8} ${head.y - R - 1} L${head.x + 1} ${head.y - R - 20} L${head.x + 9} ${head.y - R + 1} Z`}
+    ></path>
+  </svg>
+  <span class="count" data-count>
+    {
+      left === 0 ? (
+        "It’s today!"
+      ) : (
+        <>
+          <b>{left}</b> {left === 1 ? "sleep" : "sleeps"} to go
+        </>
+      )
+    }
+  </span>
+  <span class="hint" data-hint>{left === 0 ? "Tap to start again" : "Tap to sleep"}</span>
+  <span class="sr-only" aria-live="polite"></span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>(".caterpillar").forEach((caterpillar) => {
+    const segments = [...caterpillar.querySelectorAll<SVGGElement>(".segment")];
+    const count = caterpillar.querySelector<HTMLElement>("[data-count]");
+    const hint = caterpillar.querySelector<HTMLElement>("[data-hint]");
+    const status = caterpillar.querySelector<HTMLElement>("[aria-live]");
+    const total = Number(caterpillar.dataset.total);
+
+    caterpillar.addEventListener("click", () => {
+      const current = Number(caterpillar.dataset.filled);
+      const filled = current >= total ? 0 : current + 1;
+      const left = total - filled;
+
+      caterpillar.dataset.filled = String(filled);
+      caterpillar.toggleAttribute("data-done", left === 0);
+      segments.forEach((segment, index) => segment.toggleAttribute("data-filled", index < filled));
+
+      const sleeps = left === 1 ? "sleep" : "sleeps";
+      if (count) {
+        count.innerHTML = left === 0 ? "It’s today!" : `<b>${left}</b> ${sleeps} to go`;
+      }
+      if (hint) hint.textContent = left === 0 ? "Tap to start again" : "Tap to sleep";
+      if (status) status.textContent = left === 0 ? "It’s today!" : `${left} ${sleeps} to go`;
+    });
+  });
+</script>
+
+<style>
+  .caterpillar {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  .caterpillar:focus-visible {
+    outline: 1px solid var(--foreground);
+    outline-offset: 8px;
+  }
+
+  svg {
+    width: 100%;
+    max-width: 20rem;
+    height: auto;
+    overflow: visible;
+  }
+
+  .cat-body {
+    fill: var(--background);
+  }
+
+  .cat-line,
+  .cat-stroke {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .cat-ink {
+    fill: var(--foreground);
+  }
+
+  .hatch-line {
+    stroke: var(--sleeps);
+    stroke-width: 2.4;
+  }
+
+  /* A filled ring grows into place rather than snapping on */
+  .hatch {
+    opacity: 0;
+    scale: 0.6;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 180ms ease,
+      scale 260ms var(--ease-out);
+  }
+
+  .segment[data-filled] .hatch {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .hat {
+    fill: var(--sleeps);
+    stroke: var(--foreground);
+    stroke-width: 1.8;
+    opacity: 0;
+    scale: 0.4;
+    translate: 0 6px;
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    transition:
+      opacity 180ms ease,
+      scale 320ms var(--ease-out),
+      translate 320ms var(--ease-out);
+  }
+
+  [data-done] .hat {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+
+  .count {
+    font-family: var(--font-patrick-hand);
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+
+  .count :global(b) {
+    font-weight: 400;
+    font-size: 1.9rem;
+    color: var(--sleeps);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hint {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+
+  /* Reduced motion: rings and the hat fade in place */
+  @media (prefers-reduced-motion: reduce) {
+    .hatch,
+    .hat {
+      scale: 1;
+      translate: none;
+    }
+  }
+</style>

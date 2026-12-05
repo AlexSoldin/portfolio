@@ -24,7 +24,7 @@ pnpm cf:preview       # Build and preview with Wrangler
 
 ## Architecture
 
-This is an Astro 6 portfolio site deployed to Cloudflare Workers. It ships no client framework: every component is `.astro`, and the only client JS is three small scripts: the theme toggle in `Header.astro`, the copy button in `CopyButton.astro` and the stage picker for the home page's dots in `NoiseToOrder.astro`.
+This is an Astro 6 portfolio site deployed to Cloudflare Workers. It ships no client framework: every component is `.astro`, and the only client JS is three small scripts: the theme toggle in `Header.astro`, the copy button in `CopyButton.astro` and the tap-to-fill caterpillar in `Caterpillar.astro`.
 
 **Tech stack:** Astro 6, TypeScript (strict), Tailwind CSS 4, plain CSS for motion.
 
@@ -32,14 +32,14 @@ This is an Astro 6 portfolio site deployed to Cloudflare Workers. It ships no cl
 
 ```
 src/
-├── pages/         # Astro pages (index, about, contact)
+├── pages/         # Astro pages (index, about, contact, projects/<slug>)
 ├── layouts/       # BaseLayout.astro
 ├── components/
 │   ├── ui/        # Shared Astro components (Icon, PageHero, TabLabel, ...)
 │   ├── layout/    # Header.astro, Footer.astro
-│   └── features/  # Feature-specific components (home/, about/)
+│   └── features/  # Feature-specific components (home/, about/, projects/)
 ├── styles/        # globals.css, typography.css, features/*.css
-└── data/          # Static content (about, socials)
+└── data/          # Static content (about, socials, projects)
 ```
 
 ### Key Patterns
@@ -49,7 +49,10 @@ src/
 - **Icons** - inline SVG through `components/ui/Icon.astro`; add new paths to its `paths` map. No icon fonts.
 - **Tabs** - the About page tabs are CSS-only (visually hidden radios + `:checked` sibling selectors in `styles/features/about.css`). All panels of a set share one grid cell (`.tab-panels`), so switching never moves the page; the inactive ones are hidden with `visibility` and crossfade. The underline slides with CSS anchor positioning where supported.
 - **Page transitions** - native cross-document view transitions (`@view-transition` in `globals.css`); the theme switch uses `document.startViewTransition`, with the new theme growing out of the toggle as a circle. Choosing the system's own theme clears the stored choice, so the site follows the system again.
-- **Home intro** - the hero entrance plays once per visit (`sessionStorage`), not on every return to home.
+- **Home tiles** - the home page is a grid of four `Tile`s (hero line, Sleeps, now, contact) styled in `styles/features/home.css`. Tile fills are translucent so the paper grain shows through.
+- **Home intro** - the tile entrance plays once per visit (`sessionStorage`), not on every return to home.
+- **Projects** - side projects live in `src/data/projects.ts` and each gets a page at `/projects/<slug>`. There is no `/projects` index yet; its design is kept in `docs/design/`. The app icon shares a `view-transition-name` with its home tile so it morphs between pages.
+- **Caterpillar** - the Sleeps motif. Its count is set in Patrick Hand, loaded only for this. Don't give SVG parts class names that are also Tailwind utilities (`outline`, `ring`, ...): they get styled.
 - **Tap targets** - add `.tap-target` to small links and controls: it gives them an invisible hit area of at least 44×44px.
 - **Link previews** - `public/og.png` (1200×630) is the picture every page shares; regenerate it if the hero line changes.
 

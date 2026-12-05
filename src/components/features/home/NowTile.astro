@@ -1,0 +1,27 @@
+---
+import TileLink from "@/components/features/home/TileLink.astro";
+import Tile from "@/components/ui/Tile.astro";
+import TwoTone from "@/components/ui/TwoTone.astro";
+---
+
+<!-- The copy is the About intro, word for word, until new copy is agreed -->
+<Tile index={2}>
+  <TwoTone lead="Now." as="h2" />
+  <div
+    class="mt-4 max-w-xl space-y-3 text-[15px] font-light leading-relaxed text-(--foreground)/85"
+  >
+    <p>
+      I'm a software engineer who builds <span class="font-normal">reliable systems</span>. Most of
+      my time goes into backend architecture, infrastructure and the day-to-day operations that let
+      a company grow without things falling over.
+    </p>
+    <p>
+      I'm based in <span class="font-normal">Amsterdam</span>, where I'm a founding engineer at
+      <span class="font-normal">Coolset</span>, helping grow the engineering team and the
+      infrastructure under it.
+    </p>
+  </div>
+  <div class="tile-foot">
+    <TileLink href="/about">About</TileLink>
+  </div>
+</Tile>
