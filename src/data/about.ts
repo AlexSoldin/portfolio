@@ -36,9 +36,9 @@ export const interests = {
 } as const;
 
 export const toolkit = {
-  build: ["Python", "Django", "TypeScript", "PostgreSQL", "Celery", "Astro"],
+  build: ["Python", "Django", "Celery", "TypeScript", "Swift", "PostgreSQL", "Astro"],
   ship: ["Docker", "Terraform", "GitHub Actions"],
-  run: ["Google Cloud", "Cloudflare", "Firebase", "Sentry"],
+  run: ["Google Cloud", "Cloudflare", "Firebase", "Sentry", "RevenueCat"],
   coordinate: ["Claude", "Grok Bot", "Linear", "Slack", "n8n"],
 } as const;
 
