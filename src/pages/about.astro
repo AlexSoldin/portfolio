@@ -5,11 +5,9 @@ import BackButton from "@/components/ui/BackButton.astro";
 import PageHero from "@/components/ui/PageHero.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import "@/styles/features/about.css";
-
-const title = "Alex Soldin";
 ---
 
-<BaseLayout title={title} showFooter={true}>
+<BaseLayout title="About" showFooter={true}>
   <BackButton slot="nav" />
 
   <main class="relative z-10 flex-1 flex flex-col items-center px-6 pt-16 pb-16">

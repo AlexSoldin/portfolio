@@ -1,0 +1,89 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+
+interface Props {
+  text: string;
+  label: string;
+  copiedLabel: string;
+}
+
+const { text, label, copiedLabel } = Astro.props;
+---
+
+<!-- Hidden until the script finds a clipboard to write to -->
+<button
+  type="button"
+  class="copy-button pressable grid place-items-center size-11 shrink-0 cursor-pointer text-(--muted) hover:text-(--foreground)"
+  data-copy={text}
+  data-copied-label={copiedLabel}
+  aria-label={label}
+  hidden
+>
+  <Icon name="copy" class="icon-copy size-5" />
+  <Icon name="check" class="icon-check size-5" />
+  <span class="sr-only" aria-live="polite"></span>
+</button>
+
+<style>
+  .copy-button[hidden] {
+    display: none;
+  }
+
+  /* Copy and check share one cell and swap: shrink deep, fade and blur, never a hard toggle */
+  .copy-button :global(svg) {
+    grid-area: 1 / 1;
+    transition:
+      scale 200ms var(--ease-out),
+      opacity 200ms var(--ease-out),
+      filter 200ms var(--ease-out);
+  }
+
+  .copy-button :global(.icon-check),
+  .copy-button[data-copied] :global(.icon-copy) {
+    scale: 0.3;
+    opacity: 0;
+    filter: blur(3px);
+  }
+
+  .copy-button[data-copied] :global(.icon-check) {
+    scale: 1;
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy-button :global(.icon-check),
+    .copy-button[data-copied] :global(.icon-copy) {
+      scale: 1;
+      filter: none;
+    }
+  }
+</style>
+
+<script>
+  const COPIED_MS = 2000;
+
+  document.querySelectorAll<HTMLButtonElement>(".copy-button").forEach((button) => {
+    if (!navigator.clipboard) return;
+    button.hidden = false;
+
+    const status = button.querySelector<HTMLElement>("[aria-live]");
+    let reset: number | undefined;
+
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      } catch {
+        // The browser refused the clipboard; the email link beside the button still works
+        return;
+      }
+      button.dataset.copied = "";
+      if (status) status.textContent = button.dataset.copiedLabel ?? "";
+      window.clearTimeout(reset);
+      reset = window.setTimeout(() => {
+        delete button.dataset.copied;
+        if (status) status.textContent = "";
+      }, COPIED_MS);
+    });
+  });
+</script>

@@ -1,14 +1,16 @@
 ---
 import BackButton from "@/components/ui/BackButton.astro";
+import CopyButton from "@/components/ui/CopyButton.astro";
 import PageHero from "@/components/ui/PageHero.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 import { socials } from "@/data/socials";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
-const title = "Alex Soldin";
+const email = "alex.soldin@gmail.com";
 ---
 
-<BaseLayout title={title} showFooter={true}>
+<!-- The social links are this page's content, so the footer's copy of them is left off -->
+<BaseLayout title="Get in touch" showFooter={false}>
   <BackButton slot="nav" />
 
   <main class="relative z-10 flex-1 flex flex-col items-center px-6 pt-16 pb-16">
@@ -18,16 +20,23 @@ const title = "Alex Soldin";
       <div class="grid grid-cols-1 md:grid-cols-2 gap-12 pt-12 border-t border-(--border)">
         <div>
           <SectionLabel text="Email" />
-          <a
-            class="pressable inline-block text-2xl md:text-3xl font-serif italic hover:text-(--muted)"
-            href="mailto:alex.soldin@gmail.com"
-          >
-            alex.soldin@gmail.com
-          </a>
+          <div class="flex items-center gap-2">
+            <a
+              class="pressable inline-block text-2xl md:text-3xl font-serif italic hover:text-(--muted)"
+              href={`mailto:${email}`}
+            >
+              {email}
+            </a>
+            <CopyButton
+              text={email}
+              label="Copy email address"
+              copiedLabel="Email address copied"
+            />
+          </div>
         </div>
         <div>
           <SectionLabel text="Social presence" />
-          <ul class="space-y-6 uppercase text-[11px] tracking-widest">
+          <ul class="space-y-7 font-mono uppercase text-xs tracking-wider">
             {
               socials.map((social) => (
                 <li>

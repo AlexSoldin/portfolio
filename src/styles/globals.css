@@ -12,13 +12,21 @@
   --color-border: rgba(0, 0, 0, 0.1);
 }
 
+html {
+  font-synthesis: none;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 :root {
   --background: #f2f0ea;
   --foreground: #1a1a1a;
   --muted: #57534e;
   --border: rgba(0, 0, 0, 0.1);
-  --scrollbar-thumb: rgba(0, 0, 0, 0.15);
-  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.3);
 
   /* Motion tokens */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -27,13 +35,12 @@
   color-scheme: light;
 }
 
+/* Night is the same paper with the lights off: warm near-black, chalky off-white */
 [data-theme="dark"] {
-  --background: #111111;
-  --foreground: #ffffff;
-  --muted: rgba(255, 255, 255, 0.6);
-  --border: rgba(255, 255, 255, 0.1);
-  --scrollbar-thumb: rgba(255, 255, 255, 0.15);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+  --background: #141311;
+  --foreground: #ece9e2;
+  --muted: #a39f97;
+  --border: rgba(236, 233, 226, 0.1);
 
   color-scheme: dark;
 }
@@ -54,31 +61,28 @@ body {
   pointer-events: none;
   opacity: 0.15;
   mix-blend-mode: multiply;
+  user-select: none;
   background-image: url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22 opacity=%220.4%22/%3E%3C/svg%3E");
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+/* Multiply vanishes on dark paper; screen lifts the grain instead */
+[data-theme="dark"] .grain-overlay {
+  mix-blend-mode: screen;
+  opacity: 0.06;
 }
 
-::-webkit-scrollbar-track {
-  background: var(--background);
+/* Hides the scrollbar of small horizontal scrollers (tab rows); the page keeps its native one */
+.scrollbar-hide {
+  scrollbar-width: none;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
 /* Selection styling */
 ::selection {
-  background: var(--foreground);
-  color: var(--background);
+  background: color-mix(in srgb, var(--foreground) 16%, transparent);
 }
 
 /* Vertical text */
@@ -96,10 +100,10 @@ body {
 }
 
 .pressable:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
-/* Invisible hit area so small text links reach a comfortable tap size without changing layout */
+/* Invisible hit area: at least 44x44 around small controls, without changing layout */
 .tap-target {
   position: relative;
 }
@@ -107,7 +111,11 @@ body {
 .tap-target::before {
   content: "";
   position: absolute;
-  inset: -12px -8px;
+  top: 50%;
+  left: 50%;
+  width: max(100% + 16px, 44px);
+  height: max(100%, 44px);
+  translate: -50% -50%;
 }
 
 /* Hover underline animation */
@@ -155,7 +163,7 @@ body {
 }
 
 #theme-toggle-switch:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 #toggle-thumb {
@@ -189,6 +197,17 @@ body {
 ::view-transition-group(theme-thumb) {
   animation-duration: 200ms;
   animation-timing-function: var(--ease-in-out);
+}
+
+/* Theme switch: the new palette grows out of the toggle as a circle (animated from Header.astro) */
+.theme-switching .site-header {
+  view-transition-name: none;
+}
+
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* Reduced motion: keep opacity/colour feedback, drop movement */

@@ -9,7 +9,7 @@ const { title, items, titleSize = "text-3xl" } = Astro.props;
 ---
 
 <div class="space-y-4">
-  <h5 class:list={["font-serif italic text-(--foreground) opacity-40", titleSize]}>{title}</h5>
+  <h3 class:list={["font-serif italic text-(--muted)", titleSize]}>{title}</h3>
   <ul class="text-label-sm text-(--muted) space-y-3">
     {items.map((item) => <li>{item}</li>)}
   </ul>
