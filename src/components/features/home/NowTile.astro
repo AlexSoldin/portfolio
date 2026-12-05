@@ -4,9 +4,9 @@ import Tile from "@/components/ui/Tile.astro";
 import TwoTone from "@/components/ui/TwoTone.astro";
 ---
 
-<!-- The copy is the About intro, word for word, until new copy is agreed -->
+<!-- The body is the About intro, word for word -->
 <Tile index={2}>
-  <TwoTone lead="Now." as="h2" />
+  <TwoTone lead="Now." rest=" Founding engineer at Coolset, Amsterdam." as="h2" />
   <div
     class="mt-4 max-w-xl space-y-3 text-[15px] font-light leading-relaxed text-(--foreground)/85"
   >
@@ -22,6 +22,6 @@ import TwoTone from "@/components/ui/TwoTone.astro";
     </p>
   </div>
   <div class="tile-foot">
-    <TileLink href="/about">About</TileLink>
+    <TileLink href="/about">More about me</TileLink>
   </div>
 </Tile>

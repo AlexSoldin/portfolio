@@ -32,6 +32,6 @@ To bring it back:
 3. Keep the rows not hoverable: each row's link is the hover target, not the whole row.
 4. Add "Projects" to the nav in `Header.astro`.
 
-## Not yet decided
+## Text
 
-Text. The new tiles and the Sleeps page reuse existing text where there was some. The proposed rewrites (now tile, contact tile, two-tone page headings) are waiting for review and haven't been applied.
+Reviewed side by side after the layout landed. Taken: the two-tone headings on the now and contact tiles and on the About and Contact pages, the tile links ("More about me", "Everywhere else") and "Elsewhere" for the social links. Kept: the now tile's body stays the About intro, not the proposed "this year" paragraph.
