@@ -1,22 +1,15 @@
 ---
-// Sleeps' caterpillar: one ring per sleep. Tapping fills tonight's ring; when the last fills it gets a party hat.
+// Sleeps' caterpillar: one circle per sleep. Tapping colours in tonight's; when the last is
+// coloured in, the antennae give way to a party hat. Drawn at build time (drawCaterpillar.ts).
+import { drawCaterpillar } from "./drawCaterpillar";
+
 interface Props {
   total: number;
   filled: number;
-  id: string;
 }
 
-const { total, filled, id } = Astro.props;
-
-const R = 15;
-const STEP = 25;
-const segments = Array.from({ length: total }, (_, index) => ({
-  index,
-  cx: R + 2 + index * STEP,
-  cy: 36 + (index % 2 ? 2 : -2),
-}));
-const head = { x: R + 2 + total * STEP + 4, y: 32 };
-const width = total * STEP + R * 2 + 20;
+const { total, filled } = Astro.props;
+const drawing = drawCaterpillar(total);
 const left = total - filled;
 ---
 
@@ -28,43 +21,19 @@ const left = total - filled;
   data-done={left === 0 ? "" : undefined}
   aria-label="Fill in tonight’s sleep"
 >
-  <svg viewBox={`0 -14 ${width} 80`} aria-hidden="true">
-    <defs>
-      <pattern
-        id={`hatch-${id}`}
-        width="6"
-        height="6"
-        patternUnits="userSpaceOnUse"
-        patternTransform="rotate(40)"
-      >
-        <line x1="0" y1="0" x2="0" y2="6" class="hatch-line"></line>
-      </pattern>
-    </defs>
+  <svg viewBox={drawing.viewBox} aria-hidden="true">
+    <g set:html={drawing.legs} />
+    <g class="cat-paper" set:html={drawing.backing} />
     {
-      segments.map(({ index, cx, cy }) => (
-        <g class="segment" data-filled={index < filled ? "" : undefined}>
-          <line class="cat-stroke" x1={cx - 5} y1={cy + R - 2} x2={cx - 7} y2={cy + R + 8} />
-          <line class="cat-stroke" x1={cx + 5} y1={cy + R - 2} x2={cx + 7} y2={cy + R + 8} />
-          <circle class="cat-body" cx={cx} cy={cy} r={R} />
-          <circle class="hatch" cx={cx} cy={cy} r={R - 1.5} fill={`url(#hatch-${id})`} />
-          <circle class="cat-line" cx={cx} cy={cy} r={R} />
-        </g>
+      drawing.fills.map((fill, index) => (
+        <g class="segment" data-filled={index < filled ? "" : undefined} set:html={fill} />
       ))
     }
-    <line class="cat-stroke" x1={head.x - 5} y1={head.y + R - 1} x2={head.x - 7} y2={head.y + R + 9}
-    ></line>
-    <path
-      class="cat-stroke"
-      d={`M${head.x - 6} ${head.y - R + 2} q-3 -9 -7 -12 M${head.x + 6} ${head.y - R + 2} q3 -9 7 -12`}
-    ></path>
-    <circle class="cat-body cat-line" cx={head.x} cy={head.y} r={R + 2}></circle>
-    <circle class="cat-ink" cx={head.x - 5} cy={head.y - 3} r="1.9"></circle>
-    <circle class="cat-ink" cx={head.x + 5} cy={head.y - 3} r="1.9"></circle>
-    <path class="cat-stroke" d={`M${head.x - 6} ${head.y + 5} q6 6 12 0`}></path>
-    <path
-      class="hat"
-      d={`M${head.x - 8} ${head.y - R - 1} L${head.x + 1} ${head.y - R - 20} L${head.x + 9} ${head.y - R + 1} Z`}
-    ></path>
+    <g set:html={drawing.outlines} />
+    <g class="hat" set:html={drawing.hat} />
+    <g set:html={drawing.headCircle} />
+    <g class="face-awake" set:html={drawing.awakeFace} />
+    <g class="face-party" set:html={drawing.partyFace} />
   </svg>
   <span class="count" data-count>
     {
@@ -132,29 +101,32 @@ const left = total - filled;
     overflow: visible;
   }
 
-  .cat-body {
+  svg :global(path) {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg :global(.cat-pencil) {
+    stroke: var(--foreground);
+  }
+
+  svg :global(.cat-dot) {
+    fill: var(--foreground);
+    stroke: none;
+  }
+
+  svg :global(.cat-crayon) {
+    stroke: var(--sleeps);
+  }
+
+  svg :global(.cat-paper),
+  .cat-paper {
     fill: var(--background);
   }
 
-  .cat-line,
-  .cat-stroke {
-    fill: none;
-    stroke: var(--foreground);
-    stroke-width: 2.2;
-    stroke-linecap: round;
-  }
-
-  .cat-ink {
-    fill: var(--foreground);
-  }
-
-  .hatch-line {
-    stroke: var(--sleeps);
-    stroke-width: 2.4;
-  }
-
-  /* A filled ring grows into place rather than snapping on */
-  .hatch {
+  /* A circle being coloured in grows into place rather than snapping on */
+  .segment {
     opacity: 0;
     scale: 0.6;
     transform-box: fill-box;
@@ -164,18 +136,25 @@ const left = total - filled;
       scale 260ms var(--ease-out);
   }
 
-  .segment[data-filled] .hatch {
+  .segment[data-filled] {
     opacity: 1;
     scale: 1;
   }
 
+  /* On the day the antennae give way to a party hat, which pops up from behind the head */
+  .face-party,
+  [data-done] .face-awake {
+    display: none;
+  }
+
+  [data-done] .face-party {
+    display: inline;
+  }
+
   .hat {
-    fill: var(--sleeps);
-    stroke: var(--foreground);
-    stroke-width: 1.8;
     opacity: 0;
     scale: 0.4;
-    translate: 0 6px;
+    translate: 0 6%;
     transform-box: fill-box;
     transform-origin: bottom center;
     transition:
@@ -213,7 +192,7 @@ const left = total - filled;
 
   /* Reduced motion: rings and the hat fade in place */
   @media (prefers-reduced-motion: reduce) {
-    .hatch,
+    .segment,
     .hat {
       scale: 1;
       translate: none;

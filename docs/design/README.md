@@ -34,4 +34,4 @@ To bring it back:
 
 ## Text
 
-Reviewed side by side after the layout landed. Taken: the two-tone headings on the now and contact tiles and on the About and Contact pages, the tile links ("More about me", "Everywhere else") and "Elsewhere" for the social links. Kept: the now tile's body stays the About intro, not the proposed "this year" paragraph.
+Reviewed side by side after the layout landed. Taken: the two-tone headings on the now and contact tiles, the tile links ("More about me", "Everywhere else") and "Elsewhere" for the social links. Kept: the now tile's body stays the About intro, and the About and Contact pages keep plain one-line headings (the two-tone versions were tried and dropped as too wordy there). The header lost its "Software engineer, Amsterdam, NL" subtitle, since the tiles say it.

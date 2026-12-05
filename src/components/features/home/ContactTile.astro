@@ -5,8 +5,8 @@ import Tile from "@/components/ui/Tile.astro";
 import TwoTone from "@/components/ui/TwoTone.astro";
 import { email, socials } from "@/data/socials";
 
-// The tile keeps to the three most useful profiles; the contact page has the rest
-const profiles = socials.slice(0, 3);
+// Buy me a coffee is an ask rather than a profile, so it stays on the contact page
+const profiles = socials.filter((social) => social.name !== "Buy me a coffee");
 ---
 
 <Tile index={3}>

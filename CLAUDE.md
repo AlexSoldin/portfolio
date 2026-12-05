@@ -52,7 +52,7 @@ src/
 - **Home tiles** - the home page is a grid of four `Tile`s (hero line, Sleeps, now, contact) styled in `styles/features/home.css`. Tile fills are translucent so the paper grain shows through.
 - **Home intro** - the tile entrance plays once per visit (`sessionStorage`), not on every return to home.
 - **Projects** - side projects live in `src/data/projects.ts` and each gets a page at `/projects/<slug>`. There is no `/projects` index yet; its design is kept in `docs/design/`. The app icon shares a `view-transition-name` with its home tile so it morphs between pages.
-- **Caterpillar** - the Sleeps motif. Its count is set in Patrick Hand, loaded only for this. Don't give SVG parts class names that are also Tailwind utilities (`outline`, `ring`, ...): they get styled.
+- **Caterpillar** - the Sleeps motif, drawn with roughjs the way the Sleeps app draws it (`drawCaterpillar.ts`, ported from the Sleeps repo's `domain/caterpillar`). It runs at build time, so roughjs never reaches the browser. Its count is set in Patrick Hand, loaded only for this. Don't give SVG parts class names that are also Tailwind utilities (`outline`, `ring`, ...): they get styled.
 - **Tap targets** - add `.tap-target` to small links and controls: it gives them an invisible hit area of at least 44×44px.
 - **Link previews** - `public/og.png` (1200×630) is the picture every page shares; regenerate it if the hero line changes.
 
