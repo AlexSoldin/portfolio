@@ -5,14 +5,13 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="w-full mt-auto p-8 md:p-12">
-  <nav
-    class="flex flex-col md:flex-row w-full items-center justify-between border-t border-[var(--border)] pt-8 gap-6 md:gap-0"
+  <div
+    class="flex flex-col md:flex-row w-full items-center justify-between border-t border-(--border) pt-8 gap-6 md:gap-0"
   >
-    <div class="text-xs font-mono text-[var(--muted)]">
-      <span>&copy; {year} Alex Soldin</span>
-    </div>
-    <div
-      class="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 text-xs font-mono uppercase tracking-wider text-[var(--muted)]"
+    <p class="text-xs font-mono text-(--muted)">&copy; {year} Alex Soldin</p>
+    <nav
+      aria-label="Elsewhere"
+      class="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 text-xs font-mono uppercase tracking-wider text-(--muted)"
     >
       {
         socials.map((social) => (
@@ -26,6 +25,6 @@ const year = new Date().getFullYear();
           </a>
         ))
       }
-    </div>
-  </nav>
+    </nav>
+  </div>
 </footer>

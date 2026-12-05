@@ -24,7 +24,7 @@ pnpm cf:preview       # Build and preview with Wrangler
 
 ## Architecture
 
-This is an Astro 6 portfolio site deployed to Cloudflare Workers. It ships no client framework: every component is `.astro`, and the only client JS is the small inlined theme toggle script in `Header.astro`.
+This is an Astro 6 portfolio site deployed to Cloudflare Workers. It ships no client framework: every component is `.astro`, and the only client JS is three small scripts: the theme toggle in `Header.astro`, the copy button in `CopyButton.astro` and the stage picker for the home page's dots in `NoiseToOrder.astro`.
 
 **Tech stack:** Astro 6, TypeScript (strict), Tailwind CSS 4, plain CSS for motion.
 
@@ -47,8 +47,11 @@ src/
 - **Astro only** - no React/UI framework. Reach for an island only if a feature genuinely needs client state, and add the integration back deliberately.
 - **Fonts** - self-hosted via Astro's `fonts` config in `astro.config.mjs`, loaded with `<Font />` in `BaseLayout.astro`. Load only the weights actually used.
 - **Icons** - inline SVG through `components/ui/Icon.astro`; add new paths to its `paths` map. No icon fonts.
-- **Tabs** - the About page tabs are CSS-only (visually hidden radios + `:checked` sibling selectors in `styles/features/about.css`).
-- **Page transitions** - native cross-document view transitions (`@view-transition` in `globals.css`); the theme switch uses `document.startViewTransition`.
+- **Tabs** - the About page tabs are CSS-only (visually hidden radios + `:checked` sibling selectors in `styles/features/about.css`). All panels of a set share one grid cell (`.tab-panels`), so switching never moves the page; the inactive ones are hidden with `visibility` and crossfade. The underline slides with CSS anchor positioning where supported.
+- **Page transitions** - native cross-document view transitions (`@view-transition` in `globals.css`); the theme switch uses `document.startViewTransition`, with the new theme growing out of the toggle as a circle. Choosing the system's own theme clears the stored choice, so the site follows the system again.
+- **Home intro** - the hero entrance plays once per visit (`sessionStorage`), not on every return to home.
+- **Tap targets** - add `.tap-target` to small links and controls: it gives them an invisible hit area of at least 44×44px.
+- **Link previews** - `public/og.png` (1200×630) is the picture every page shares; regenerate it if the hero line changes.
 
 ### Motion
 

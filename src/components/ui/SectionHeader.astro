@@ -11,10 +11,16 @@ const { title, navClass = "", class: className = "mb-12" } = Astro.props;
 <div
   class:list={["flex flex-col md:flex-row justify-between items-start md:items-center", className]}
 >
-  <h3 class="text-label text-(--muted) mb-6 md:mb-0">
+  <h2 class="text-label text-(--muted) mb-6 md:mb-0">
     {title}
-  </h3>
-  <nav class:list={["flex gap-8 md:gap-12 scrollbar-hide overflow-x-auto", navClass]}>
+  </h2>
+  <div
+    class:list={[
+      "tab-row flex gap-8 md:gap-12 py-3 -my-3 scrollbar-hide overflow-x-auto",
+      navClass,
+    ]}
+  >
     <slot />
-  </nav>
+    <span class="tab-indicator" aria-hidden="true"></span>
+  </div>
 </div>
