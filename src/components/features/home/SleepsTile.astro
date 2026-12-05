@@ -1,0 +1,29 @@
+---
+import Caterpillar from "@/components/features/projects/Caterpillar.astro";
+import TileLink from "@/components/features/home/TileLink.astro";
+import Tile from "@/components/ui/Tile.astro";
+import TwoTone from "@/components/ui/TwoTone.astro";
+import { sleeps } from "@/data/projects";
+import { Image } from "astro:assets";
+---
+
+<Tile class="sleeps-tile" index={1}>
+  <div class="flex items-center gap-[0.9rem]">
+    <Image
+      src={sleeps.icon}
+      alt=""
+      width={80}
+      height={80}
+      class="size-10 shrink-0 rounded-[0.6rem] shadow-[0_0_0_1px_var(--border)]"
+      style="view-transition-name: sleeps-icon"
+    />
+    <TwoTone lead={`${sleeps.name}.`} rest={` ${sleeps.tagline}`} as="h2" />
+  </div>
+  <div class="caterpillar-slot">
+    <Caterpillar total={9} filled={5} />
+  </div>
+  <div class="tile-foot">
+    <TileLink href={`/projects/${sleeps.slug}`}>Read about it</TileLink>
+    <TileLink href={sleeps.appStoreUrl} isExternal>App Store</TileLink>
+  </div>
+</Tile>

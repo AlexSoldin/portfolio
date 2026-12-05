@@ -36,10 +36,10 @@ export const interests = {
 } as const;
 
 export const toolkit = {
-  build: ["Python", "Django", "Celery", "TypeScript", "Swift", "PostgreSQL", "Astro"],
-  ship: ["Terraform", "Cloudflare", "GitHub Actions", "n8n"],
-  run: ["Google Cloud", "Firebase", "Sentry", "RevenueCat"],
-  coordinate: ["Claude", "Linear", "Slack"],
+  build: ["Python", "Django", "Celery", "TypeScript", "Astro", "Swift", "PostgreSQL"],
+  ship: ["Docker", "Terraform", "GitHub Actions"],
+  run: ["Google Cloud", "Cloudflare", "Firebase", "Sentry", "RevenueCat"],
+  coordinate: ["Claude", "Grok Bot", "Linear", "Slack", "n8n"],
 } as const;
 
 export type Location = (typeof locations)[number];

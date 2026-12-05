@@ -1,0 +1,110 @@
+---
+import Caterpillar from "@/components/features/projects/Caterpillar.astro";
+import Tile from "@/components/ui/Tile.astro";
+import { sleeps } from "@/data/projects";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { Image } from "astro:assets";
+import "@/styles/features/home.css";
+import "@/styles/features/project.css";
+
+const [listShot, detailShot] = sleeps.screenshots;
+---
+
+<BaseLayout title={sleeps.name} description={sleeps.line}>
+  <main class="relative z-10 flex-1 px-6 pt-16 pb-16">
+    <div class="w-full max-w-5xl mx-auto">
+      <div class="flex items-center gap-6">
+        <Image
+          src={sleeps.icon}
+          alt=""
+          width={144}
+          height={144}
+          class="size-18 shrink-0 rounded-[1.05rem] shadow-[0_0_0_1px_var(--border)]"
+          style="view-transition-name: sleeps-icon"
+        />
+        <div>
+          <h1 class="font-serif italic text-[clamp(3rem,8vw,5rem)] leading-[0.95]">
+            {sleeps.name}
+          </h1>
+          <p class="mt-1.5 text-[1.05rem] font-light text-(--muted)">{sleeps.line}</p>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-2">
+        <a
+          class="project-button"
+          data-primary
+          href={sleeps.appStoreUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Download on the App Store <span aria-hidden="true">↗</span>
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+        <a class="project-button" href={sleeps.siteUrl} target="_blank" rel="noopener noreferrer">
+          {sleeps.siteLabel}
+          <span aria-hidden="true">↗</span>
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+      </div>
+
+      <div class="project-grid">
+        <Tile as="figure" class="project-shot" index={0} hasEntrance={false}>
+          <Image
+            src={listShot.src}
+            alt={listShot.alt}
+            widths={[400, 800]}
+            sizes="(min-width: 820px) 33vw, 100vw"
+          />
+        </Tile>
+        <Tile class="project-play" index={1} hasEntrance={false}>
+          <p class="text-label">Try it</p>
+          <div class="grid flex-1 place-items-center">
+            <Caterpillar total={7} filled={3} />
+          </div>
+          <p class="text-sm font-light text-(--muted)">
+            Each night is one circle. On the last day, it gets a party hat.
+          </p>
+        </Tile>
+        <Tile as="figure" class="project-shot" index={2} hasEntrance={false}>
+          <Image
+            src={detailShot.src}
+            alt={detailShot.alt}
+            widths={[400, 800]}
+            sizes="(min-width: 820px) 33vw, 100vw"
+          />
+        </Tile>
+      </div>
+
+      <div class="project-prose">
+        <h2 class="text-label">Why it exists</h2>
+        <div>
+          <p>
+            When I was little and my mom had to travel, she would draw me a caterpillar winding
+            across a sheet of paper. Each circle was a sleep until she got home, and each morning I
+            coloured in another one.
+          </p>
+          <p>
+            Now I’m the one who lives far away, so it’s my turn to draw. Sleeps is that caterpillar
+            as an app. You pick the last day, send the link to the family chat, and a circle colours
+            itself in every morning. Nobody needs the app to open it. On the last day, they find the
+            note you left them.
+          </p>
+        </div>
+        <h2 class="text-label">How it’s built</h2>
+        <ul>
+          <li>
+            <strong>One Cloudflare Worker</strong> serves the marketing site, the share pages and the
+            app’s API, backed by a D1 database.
+          </li>
+          <li><strong>A SwiftUI app</strong> with Home and Lock Screen widgets.</li>
+          <li>
+            <strong>The countdown rules are written once, in TypeScript.</strong> The Swift port has to
+            pass golden files generated from them, so the app and the web never disagree about how many
+            sleeps are left.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</BaseLayout>

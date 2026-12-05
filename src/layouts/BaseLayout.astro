@@ -58,12 +58,11 @@ const ogImage = new URL("/og.png", Astro.site);
     <Font cssVariable="--font-manrope" preload />
     <Font cssVariable="--font-instrument-serif" preload />
     <Font cssVariable="--font-jetbrains-mono" preload />
+    <Font cssVariable="--font-patrick-hand" />
   </head>
   <body class="min-h-screen flex flex-col">
     <div class="grain-overlay" aria-hidden="true"></div>
-    <Header>
-      <slot name="nav" slot="nav" />
-    </Header>
+    <Header />
     <slot />
     {showFooter && <Footer />}
   </body>

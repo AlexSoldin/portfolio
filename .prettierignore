@@ -32,3 +32,6 @@ LICENSE
 # GitHub workflows (must match main branch exactly for Claude review)
 .github/
 
+
+# Design prototypes (standalone HTML, kept as made)
+docs/design/

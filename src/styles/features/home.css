@@ -1,0 +1,88 @@
+/*
+ * Home: four tiles that fill the screen under the header. Rows never shrink below their content,
+ * so a short window scrolls a little instead of clipping a tile.
+ */
+.home-tiles {
+  display: grid;
+  gap: 8px;
+  padding: 0 8px 8px;
+}
+
+@media (width >= 900px) {
+  .home-tiles {
+    grid-template-columns: 1.65fr 1fr;
+    grid-template-rows: minmax(min-content, 1.15fr) minmax(min-content, 1fr);
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1.75rem;
+  border-radius: 14px;
+  background: var(--tile);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* The links along the bottom of a tile */
+.tile-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.tile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.hero-tile {
+  justify-content: flex-end;
+  padding: 2.25rem;
+}
+
+.sleeps-tile .caterpillar-slot {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 7rem;
+  padding: 1rem 0;
+}
+
+/* The first visit's entrance: each tile fades up, 60ms apart */
+.hero-enter {
+  animation: hero-enter 400ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+.intro-seen .hero-enter {
+  animation: none;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes hero-enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter {
+    animation-name: hero-enter-fade;
+  }
+}

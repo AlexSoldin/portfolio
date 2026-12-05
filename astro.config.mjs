@@ -38,6 +38,14 @@ export default defineConfig({
       weights: [400, 700],
       fallbacks: ["monospace"],
     },
+    {
+      // Sleeps' own handwriting, used only by the caterpillar
+      provider: fontProviders.google(),
+      name: "Patrick Hand",
+      cssVariable: "--font-patrick-hand",
+      weights: [400],
+      fallbacks: ["cursive"],
+    },
   ],
   vite: {
     resolve: {

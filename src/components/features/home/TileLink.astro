@@ -1,0 +1,33 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+
+interface Props {
+  href: string;
+  isExternal?: boolean;
+}
+
+const { href, isExternal = false } = Astro.props;
+---
+
+{
+  isExternal ? (
+    <a
+      class="tile-link pressable tap-target hover-underline"
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <slot />
+      <span aria-hidden="true">↗</span>
+      <span class="sr-only">(opens in a new tab)</span>
+    </a>
+  ) : (
+    <a class="tile-link group pressable tap-target hover-underline" href={href}>
+      <Icon
+        name="arrow-east"
+        class="size-3.5 motion-safe:group-hover:translate-x-1 transition-transform duration-200 ease-(--ease-out)"
+      />
+      <slot />
+    </a>
+  )
+}

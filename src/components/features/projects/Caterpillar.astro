@@ -1,0 +1,201 @@
+---
+// Sleeps' caterpillar: one circle per sleep. Tapping colours in tonight's; when the last is
+// coloured in, the antennae give way to a party hat. Drawn at build time (drawCaterpillar.ts).
+import { drawCaterpillar } from "./drawCaterpillar";
+
+interface Props {
+  total: number;
+  filled: number;
+}
+
+const { total, filled } = Astro.props;
+const drawing = drawCaterpillar(total);
+const left = total - filled;
+---
+
+<button
+  type="button"
+  class="caterpillar pressable"
+  data-total={total}
+  data-filled={filled}
+  data-done={left === 0 ? "" : undefined}
+  aria-label="Fill in tonight’s sleep"
+>
+  <svg viewBox={drawing.viewBox} aria-hidden="true">
+    <g set:html={drawing.legs} />
+    <g class="cat-paper" set:html={drawing.backing} />
+    {
+      drawing.fills.map((fill, index) => (
+        <g class="segment" data-filled={index < filled ? "" : undefined} set:html={fill} />
+      ))
+    }
+    <g set:html={drawing.outlines} />
+    <g class="hat" set:html={drawing.hat} />
+    <g set:html={drawing.headCircle} />
+    <g class="face-awake" set:html={drawing.awakeFace} />
+    <g class="face-party" set:html={drawing.partyFace} />
+  </svg>
+  <span class="count" data-count>
+    {
+      left === 0 ? (
+        "It’s today!"
+      ) : (
+        <>
+          <b>{left}</b> {left === 1 ? "sleep" : "sleeps"} to go
+        </>
+      )
+    }
+  </span>
+  <span class="hint" data-hint>{left === 0 ? "Tap to start again" : "Tap to sleep"}</span>
+  <span class="sr-only" aria-live="polite"></span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>(".caterpillar").forEach((caterpillar) => {
+    const segments = [...caterpillar.querySelectorAll<SVGGElement>(".segment")];
+    const count = caterpillar.querySelector<HTMLElement>("[data-count]");
+    const hint = caterpillar.querySelector<HTMLElement>("[data-hint]");
+    const status = caterpillar.querySelector<HTMLElement>("[aria-live]");
+    const total = Number(caterpillar.dataset.total);
+
+    caterpillar.addEventListener("click", () => {
+      const current = Number(caterpillar.dataset.filled);
+      const filled = current >= total ? 0 : current + 1;
+      const left = total - filled;
+
+      caterpillar.dataset.filled = String(filled);
+      caterpillar.toggleAttribute("data-done", left === 0);
+      segments.forEach((segment, index) => segment.toggleAttribute("data-filled", index < filled));
+
+      const sleeps = left === 1 ? "sleep" : "sleeps";
+      if (count) {
+        count.innerHTML = left === 0 ? "It’s today!" : `<b>${left}</b> ${sleeps} to go`;
+      }
+      if (hint) hint.textContent = left === 0 ? "Tap to start again" : "Tap to sleep";
+      if (status) status.textContent = left === 0 ? "It’s today!" : `${left} ${sleeps} to go`;
+    });
+  });
+</script>
+
+<style>
+  .caterpillar {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  .caterpillar:focus-visible {
+    outline: 1px solid var(--foreground);
+    outline-offset: 8px;
+  }
+
+  svg {
+    width: 100%;
+    max-width: 20rem;
+    height: auto;
+    overflow: visible;
+  }
+
+  svg :global(path) {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg :global(.cat-pencil) {
+    stroke: var(--foreground);
+  }
+
+  svg :global(.cat-dot) {
+    fill: var(--foreground);
+    stroke: none;
+  }
+
+  svg :global(.cat-crayon) {
+    stroke: var(--sleeps);
+  }
+
+  svg :global(.cat-paper),
+  .cat-paper {
+    fill: var(--background);
+  }
+
+  /* A circle being coloured in grows into place rather than snapping on */
+  .segment {
+    opacity: 0;
+    scale: 0.6;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 180ms ease,
+      scale 260ms var(--ease-out);
+  }
+
+  .segment[data-filled] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* On the day the antennae give way to a party hat, which pops up from behind the head */
+  .face-party,
+  [data-done] .face-awake {
+    display: none;
+  }
+
+  [data-done] .face-party {
+    display: inline;
+  }
+
+  .hat {
+    opacity: 0;
+    scale: 0.4;
+    translate: 0 6%;
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    transition:
+      opacity 180ms ease,
+      scale 320ms var(--ease-out),
+      translate 320ms var(--ease-out);
+  }
+
+  [data-done] .hat {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+
+  .count {
+    font-family: var(--font-patrick-hand);
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+
+  .count :global(b) {
+    font-weight: 400;
+    font-size: 1.9rem;
+    color: var(--sleeps);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hint {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+
+  /* Reduced motion: rings and the hat fade in place */
+  @media (prefers-reduced-motion: reduce) {
+    .segment,
+    .hat {
+      scale: 1;
+      translate: none;
+    }
+  }
+</style>

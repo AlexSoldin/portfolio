@@ -27,6 +27,10 @@ h3 {
   --foreground: #1a1a1a;
   --muted: #57534e;
   --border: rgba(0, 0, 0, 0.1);
+  /* Tiles are a lighter sheet of the same paper; translucent so the grain shows through */
+  --tile: rgba(255, 255, 255, 0.4);
+  /* Sleeps' purple, for the caterpillar */
+  --sleeps: #8b6ad8;
 
   /* Motion tokens */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -41,6 +45,8 @@ h3 {
   --foreground: #ece9e2;
   --muted: #a39f97;
   --border: rgba(236, 233, 226, 0.1);
+  --tile: rgba(236, 233, 226, 0.03);
+  --sleeps: #a48ce6;
 
   color-scheme: dark;
 }
@@ -143,7 +149,9 @@ body {
   }
 }
 
-.hover-underline:focus-visible::after {
+/* Keyboard focus and the page you're on keep the line drawn */
+.hover-underline:focus-visible::after,
+.hover-underline[aria-current="page"]::after {
   transform: scaleX(1);
   transform-origin: bottom left;
 }
@@ -183,10 +191,34 @@ body {
   view-transition-name: site-header;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 200ms;
+/* The page you leave fades out quicker than the new one fades in: you've already decided to go */
+::view-transition-old(root) {
+  animation-duration: 160ms;
   animation-timing-function: ease;
+}
+
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/*
+ * Sleeps' app icon travels between its home tile and its page. It is already on screen, so it
+ * moves with ease-in-out, and it gets page-transition time (380ms) because it crosses most of
+ * the viewport. Only the new snapshot is drawn: crossfading two copies of the same icon at two
+ * sizes shows a ghost mid-flight.
+ */
+::view-transition-group(sleeps-icon) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-old(sleeps-icon) {
+  display: none;
+}
+
+::view-transition-new(sleeps-icon) {
+  animation: none;
 }
 
 /* Theme toggle thumb keeps sliding during the theme crossfade */
@@ -210,6 +242,18 @@ body {
   mix-blend-mode: normal;
 }
 
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Reduced motion: keep opacity/colour feedback, drop movement */
 @media (prefers-reduced-motion: reduce) {
   #toggle-thumb,
@@ -221,5 +265,19 @@ body {
     transition:
       color 150ms ease,
       opacity 150ms ease;
+  }
+
+  /* The icon doesn't travel: it fades in place with the rest of the page */
+  ::view-transition-group(sleeps-icon) {
+    animation: none;
+  }
+
+  ::view-transition-old(sleeps-icon) {
+    display: block;
+    animation: vt-fade-out 160ms ease both;
+  }
+
+  ::view-transition-new(sleeps-icon) {
+    animation: vt-fade-in 260ms ease both;
   }
 }

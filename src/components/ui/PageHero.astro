@@ -1,10 +1,13 @@
 ---
+import TwoTone from "@/components/ui/TwoTone.astro";
+
 interface Props {
   title: string;
+  rest?: string;
   showBorder?: boolean;
 }
 
-const { title, showBorder = true } = Astro.props;
+const { title, rest, showBorder = true } = Astro.props;
 ---
 
 <section
@@ -13,9 +16,5 @@ const { title, showBorder = true } = Astro.props;
     showBorder && "border-b border-(--border)/50",
   ]}
 >
-  <h1
-    class="text-left text-6xl md:text-9xl font-serif italic leading-[0.9] tracking-tight text-(--foreground)"
-  >
-    {title}
-  </h1>
+  <TwoTone as="h1" lead={title} rest={rest} size="lg" />
 </section>

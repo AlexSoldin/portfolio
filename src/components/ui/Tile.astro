@@ -1,0 +1,16 @@
+---
+// One panel of a tile grid. Its fill is translucent so the paper grain still shows through.
+interface Props {
+  as?: "section" | "figure" | "div";
+  class?: string;
+  index?: number;
+  /** Plays the staggered entrance; off where another motion (a view transition) already carries the arrival */
+  hasEntrance?: boolean;
+}
+
+const { as: Tag = "section", class: className, index = 0, hasEntrance = true } = Astro.props;
+---
+
+<Tag class:list={["tile", hasEntrance && "hero-enter", className]} style={`--i: ${index}`}>
+  <slot />
+</Tag>
