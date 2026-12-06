@@ -3,14 +3,40 @@ import Caterpillar from "@/components/features/projects/Caterpillar.astro";
 import Tile from "@/components/ui/Tile.astro";
 import { sleeps } from "@/data/projects";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 import "@/styles/features/home.css";
 import "@/styles/features/project.css";
 
 const [listShot, detailShot] = sleeps.screenshots;
+
+// The screenshots sit in the first screen, so they're preloaded as well as eager. The preload must
+// offer the same srcset and sizes as the <img>, or the browser fetches a second copy.
+const shotWidths = [400, 800];
+// How wide a screenshot really is (project.css): one column below 820px, less 88px of page and tile
+// padding; three columns above, capped at 296px once the 1024px page is full. A looser "33vw" made
+// a 1x desktop download the 800px file to show it at 296px.
+const shotSizes = [
+  "(min-width: 1072px) 296px",
+  "(min-width: 820px) calc((100vw - 64px) / 3 - 40px)",
+  "calc(100vw - 88px)",
+].join(", ");
+const shotPreloads = await Promise.all(
+  [listShot, detailShot].map((shot) => getImage({ src: shot.src, widths: shotWidths }))
+);
 ---
 
 <BaseLayout title={sleeps.name} description={sleeps.line} hasCaterpillar>
+  {
+    shotPreloads.map((shot) => (
+      <link
+        slot="head"
+        rel="preload"
+        as="image"
+        imagesrcset={shot.srcSet.attribute}
+        imagesizes={shotSizes}
+      />
+    ))
+  }
   <main class="relative z-10 flex-1 px-6 pt-16 pb-16">
     <div class="w-full max-w-5xl mx-auto">
       <div class="flex items-center gap-6">
@@ -55,8 +81,8 @@ const [listShot, detailShot] = sleeps.screenshots;
           <Image
             src={listShot.src}
             alt={listShot.alt}
-            widths={[400, 800]}
-            sizes="(min-width: 820px) 33vw, 100vw"
+            widths={shotWidths}
+            sizes={shotSizes}
             loading="eager"
           />
         </Tile>
@@ -73,8 +99,8 @@ const [listShot, detailShot] = sleeps.screenshots;
           <Image
             src={detailShot.src}
             alt={detailShot.alt}
-            widths={[400, 800]}
-            sizes="(min-width: 820px) 33vw, 100vw"
+            widths={shotWidths}
+            sizes={shotSizes}
             loading="eager"
           />
         </Tile>

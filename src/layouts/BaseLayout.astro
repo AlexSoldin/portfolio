@@ -78,6 +78,9 @@ const speculationRules = {
 
     <!-- Home is only prefetched: its script decides whether the intro plays, which a prerender would spend -->
     <script type="speculationrules" is:inline set:html={JSON.stringify(speculationRules)} />
+
+    <!-- Page-specific head tags, such as preloads for the images a page opens on -->
+    <slot name="head" />
   </head>
   <body class="min-h-svh flex flex-col">
     <div class="grain-overlay" aria-hidden="true"></div>
