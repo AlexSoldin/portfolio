@@ -1,9 +1,8 @@
 ---
 import AboutBackground from "@/components/features/about/AboutBackground.astro";
-import AboutOrbit from "@/components/features/about/AboutOrbit.astro";
+import AboutDetails from "@/components/features/about/AboutDetails.astro";
 import PageHero from "@/components/ui/PageHero.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import "@/styles/features/about.css";
 ---
 
 <BaseLayout title="About" showFooter={true}>
@@ -11,7 +10,7 @@ import "@/styles/features/about.css";
     <div class="w-full max-w-5xl mx-auto">
       <PageHero title="About me" />
       <AboutBackground />
-      <AboutOrbit />
+      <AboutDetails />
     </div>
   </main>
 </BaseLayout>

@@ -1,0 +1,16 @@
+---
+// One block of the About page's lower half: a label on the left, content on the right,
+// on the same 3/9 grid as "The story" so the page reads as one document
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12">
+  <h2 class="lg:col-span-3 text-label text-(--muted)">{title}</h2>
+  <div class="lg:col-span-9 max-w-3xl">
+    <slot />
+  </div>
+</div>

@@ -1,3 +1,5 @@
+import { sleeps } from "@/data/projects";
+
 export const locations = [
   {
     period: "2023 — Present",
@@ -29,19 +31,46 @@ export const locations = [
   },
 ] as const;
 
-export const interests = {
-  body: ["Pilates", "Squash", "Traveling"],
-  craft: ["Cooking and baking", "Gaming", "Photography", "Specialty coffee"],
-  mind: ["Chess", "Puzzles", "Sudoku"],
-} as const;
+interface ToolRow {
+  label: string;
+  items: readonly string[];
+  /** A side project the row links to, shown with its icon */
+  project?: typeof sleeps;
+}
 
-export const toolkit = {
-  build: ["Python", "Django", "Celery", "TypeScript", "Astro", "Swift", "PostgreSQL"],
-  ship: ["Docker", "Terraform", "GitHub Actions"],
-  run: ["Google Cloud", "Cloudflare", "Firebase", "Sentry", "RevenueCat"],
-  coordinate: ["Claude", "Grok Bot", "Linear", "Slack", "n8n"],
-} as const;
+// Tools grouped by where I use them, not by category
+export const tools: readonly ToolRow[] = [
+  {
+    label: "Coolset",
+    items: [
+      "Python",
+      "Django",
+      "Celery",
+      "PostgreSQL",
+      "Docker",
+      "Terraform",
+      "GitHub Actions",
+      "Google Cloud",
+      "Sentry",
+    ],
+  },
+  {
+    label: "Sleeps",
+    items: ["Swift", "TypeScript", "Next.js", "Cloudflare", "RevenueCat"],
+    project: sleeps,
+  },
+  { label: "Every day", items: ["Linear", "Slack", "Claude", "Grok Bot", "n8n"] },
+];
 
-export type Location = (typeof locations)[number];
-export type InterestCategory = keyof typeof interests;
-export type ToolkitCategory = keyof typeof toolkit;
+export const offTheClock = [
+  "Pilates",
+  "Squash",
+  "Travelling",
+  "Cooking and baking",
+  "Gaming",
+  "Photography",
+  "Specialty coffee",
+  "Chess",
+  "Puzzles",
+  "Sudoku",
+] as const;
