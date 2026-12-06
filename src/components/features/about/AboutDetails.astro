@@ -39,7 +39,7 @@ import { Image } from "astro:assets";
               {row.project ? (
                 <a
                   class="pressable tap-target inline-flex items-center gap-2.5 text-(--foreground) hover-underline"
-                  href={`/projects/${row.project.slug}`}
+                  href={`/projects/${row.project.slug}/`}
                 >
                   <Image
                     src={row.project.icon}
