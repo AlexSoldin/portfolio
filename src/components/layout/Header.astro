@@ -1,10 +1,11 @@
 ---
 const pages = [
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  { href: "/about/", label: "About" },
+  { href: "/contact/", label: "Contact" },
 ] as const;
 
-const path = Astro.url.pathname.replace(/\/$/, "");
+// Links end in a slash, like the built pages, so a click never waits on a redirect
+const path = Astro.url.pathname.replace(/\/?$/, "/");
 ---
 
 <!-- One row: who this is on the left; the page links and the theme setting, both utilities, on the right -->
@@ -14,7 +15,7 @@ const path = Astro.url.pathname.replace(/\/$/, "");
   <a
     href="/"
     class="pressable tap-target hover-underline font-mono text-sm font-bold uppercase tracking-tighter"
-    aria-current={path === "" ? "page" : undefined}>Alex Soldin</a
+    aria-current={path === "/" ? "page" : undefined}>Alex Soldin</a
   >
 
   <div class="flex items-center gap-5 sm:gap-7">

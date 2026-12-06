@@ -9,7 +9,10 @@ import { Image } from "astro:assets";
 
 <!-- The tile opens into the Sleeps page; the icon and heading are the link, so the motion starts where you tap -->
 <Tile class="sleeps-tile" index={1}>
-  <a class="sleeps-head pressable flex items-center gap-[0.9rem]" href={`/projects/${sleeps.slug}`}>
+  <a
+    class="sleeps-head pressable flex items-center gap-[0.9rem]"
+    href={`/projects/${sleeps.slug}/`}
+  >
     <!-- Same 144px file as the Sleeps page, so both ends of the transition are one cached image -->
     <Image
       src={sleeps.icon}
@@ -25,7 +28,7 @@ import { Image } from "astro:assets";
     <Caterpillar total={9} filled={5} />
   </div>
   <div class="tile-foot">
-    <TileLink href={`/projects/${sleeps.slug}`}>Read about it</TileLink>
+    <TileLink href={`/projects/${sleeps.slug}/`}>Read about it</TileLink>
     <TileLink href={sleeps.appStoreUrl} isExternal>App Store</TileLink>
   </div>
 </Tile>

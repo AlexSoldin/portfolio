@@ -23,13 +23,14 @@ const fullTitle = title ? `${title} · Alex Soldin` : "Alex Soldin";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/og.png", Astro.site);
 
-// Prerender a page once a link to it is hovered (or pressed on touch), so the cross-document view
-// transition has a fully painted destination and starts on the next frame
+// Prerender a page as soon as a link to it is hovered (or pressed on touch), so the cross-document
+// view transition has a fully painted destination, images included. "eager" starts on a shorter hover
+// than "moderate" (200ms), which a quick click on a small link beat, and allows 10 prerenders, not 2
 const speculationRules = {
   prerender: [
     {
       where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/" } }] },
-      eagerness: "moderate",
+      eagerness: "eager",
     },
   ],
   prefetch: [{ where: { href_matches: "/" }, eagerness: "moderate" }],
@@ -77,6 +78,9 @@ const speculationRules = {
 
     <!-- Home is only prefetched: its script decides whether the intro plays, which a prerender would spend -->
     <script type="speculationrules" is:inline set:html={JSON.stringify(speculationRules)} />
+
+    <!-- Page-specific head tags, such as preloads for the images a page opens on -->
+    <slot name="head" />
   </head>
   <body class="min-h-svh flex flex-col">
     <div class="grain-overlay" aria-hidden="true"></div>
