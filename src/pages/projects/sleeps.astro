@@ -49,6 +49,7 @@ const [listShot, detailShot] = sleeps.screenshots;
         </a>
       </div>
 
+      <!-- Screenshots load eagerly: they sit near the top, and a prerendered page should arrive with them painted -->
       <div class="project-grid">
         <Tile as="figure" class="project-shot" index={0} hasEntrance={false}>
           <Image
@@ -56,6 +57,7 @@ const [listShot, detailShot] = sleeps.screenshots;
             alt={listShot.alt}
             widths={[400, 800]}
             sizes="(min-width: 820px) 33vw, 100vw"
+            loading="eager"
           />
         </Tile>
         <Tile class="project-play" index={1} hasEntrance={false}>
@@ -73,6 +75,7 @@ const [listShot, detailShot] = sleeps.screenshots;
             alt={detailShot.alt}
             widths={[400, 800]}
             sizes="(min-width: 820px) 33vw, 100vw"
+            loading="eager"
           />
         </Tile>
       </div>
