@@ -8,17 +8,32 @@ interface Props {
   title?: string;
   description?: string;
   showFooter?: boolean;
+  /** Preloads the caterpillar's handwriting on pages that show one, so its count never swaps font */
+  hasCaterpillar?: boolean;
 }
 
 const {
   title,
   description = "Alex Soldin, a software engineer in Amsterdam. First, understand the problem. Then, build what matters.",
   showFooter = true,
+  hasCaterpillar = false,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · Alex Soldin` : "Alex Soldin";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/og.png", Astro.site);
+
+// Prerender a page once a link to it is hovered (or pressed on touch), so the cross-document view
+// transition has a fully painted destination and starts on the next frame
+const speculationRules = {
+  prerender: [
+    {
+      where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/" } }] },
+      eagerness: "moderate",
+    },
+  ],
+  prefetch: [{ where: { href_matches: "/" }, eagerness: "moderate" }],
+};
 ---
 
 <!doctype html>
@@ -58,9 +73,12 @@ const ogImage = new URL("/og.png", Astro.site);
     <Font cssVariable="--font-manrope" preload />
     <Font cssVariable="--font-instrument-serif" preload />
     <Font cssVariable="--font-jetbrains-mono" preload />
-    <Font cssVariable="--font-patrick-hand" />
+    <Font cssVariable="--font-patrick-hand" preload={hasCaterpillar} />
+
+    <!-- Home is only prefetched: its script decides whether the intro plays, which a prerender would spend -->
+    <script type="speculationrules" is:inline set:html={JSON.stringify(speculationRules)} />
   </head>
-  <body class="min-h-screen flex flex-col">
+  <body class="min-h-svh flex flex-col">
     <div class="grain-overlay" aria-hidden="true"></div>
     <Header />
     <slot />

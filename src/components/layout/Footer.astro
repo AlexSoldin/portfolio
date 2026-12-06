@@ -11,7 +11,7 @@ const year = new Date().getFullYear();
     <p class="text-xs font-mono text-(--muted)">&copy; {year} Alex Soldin</p>
     <nav
       aria-label="Elsewhere"
-      class="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 text-xs font-mono uppercase tracking-wider text-(--muted)"
+      class="flex flex-wrap items-center justify-center gap-x-8 gap-y-7 text-xs font-mono uppercase tracking-wider text-(--muted)"
     >
       {
         socials.map((social) => (
@@ -22,6 +22,7 @@ const year = new Date().getFullYear();
             class="pressable tap-target hover-underline whitespace-nowrap"
           >
             {social.name}
+            <span class="sr-only">(opens in a new tab)</span>
           </a>
         ))
       }

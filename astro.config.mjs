@@ -4,7 +4,9 @@ import { defineConfig, fontProviders } from "astro/config";
 
 export default defineConfig({
   site: "https://soldin.co",
-  output: "server",
+  // Static by default: every page is prerendered and served from assets, which is also when
+  // the compile image service optimises images. A route that needs the Worker opts out with
+  // `export const prerender = false`.
   server: {
     port: 3000,
   },

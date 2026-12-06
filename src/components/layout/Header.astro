@@ -11,8 +11,10 @@ const path = Astro.url.pathname.replace(/\/$/, "");
 <header
   class="site-header w-full px-6 py-7 sm:px-8 md:px-12 md:py-9 flex justify-between items-center gap-6 z-40"
 >
-  <a href="/" class="tap-target font-mono text-sm font-bold uppercase tracking-tighter"
-    >Alex Soldin</a
+  <a
+    href="/"
+    class="pressable tap-target hover-underline font-mono text-sm font-bold uppercase tracking-tighter"
+    aria-current={path === "" ? "page" : undefined}>Alex Soldin</a
   >
 
   <div class="flex items-center gap-5 sm:gap-7">
@@ -68,6 +70,10 @@ const path = Astro.url.pathname.replace(/\/$/, "");
     applyTheme(theme);
   }
 
+  // A second click while the circle is still growing starts a new transition; only the latest one
+  // may clear .theme-switching, or the half-finished reveal falls back to the default crossfade
+  let activeTransition: ViewTransition | undefined;
+
   toggleSwitch?.addEventListener("click", () => {
     const nextTheme: Theme = currentTheme() === "light" ? "dark" : "light";
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -85,19 +91,23 @@ const path = Astro.url.pathname.replace(/\/$/, "");
 
     root.classList.add("theme-switching");
     const transition = document.startViewTransition(() => chooseTheme(nextTheme));
+    activeTransition = transition;
     transition.ready.then(() => {
       root.animate(
         {
           clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
         },
         {
-          duration: 400,
+          // A full-viewport reveal, so a little over the 300ms UI cap; --ease-out
+          duration: 320,
           easing: "cubic-bezier(0.23, 1, 0.32, 1)",
           pseudoElement: "::view-transition-new(root)",
         }
       );
     });
-    transition.finished.finally(() => root.classList.remove("theme-switching"));
+    transition.finished.finally(() => {
+      if (activeTransition === transition) root.classList.remove("theme-switching");
+    });
   });
 
   // Follow the system while the visitor hasn't picked a theme of their own

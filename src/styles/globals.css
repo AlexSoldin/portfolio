@@ -106,7 +106,7 @@ body {
 }
 
 .pressable:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 /* Invisible hit area: at least 44x44 around small controls, without changing layout */
@@ -171,7 +171,7 @@ body {
 }
 
 #theme-toggle-switch:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 #toggle-thumb {
@@ -193,32 +193,13 @@ body {
 
 /* The page you leave fades out quicker than the new one fades in: you've already decided to go */
 ::view-transition-old(root) {
-  animation-duration: 160ms;
+  animation-duration: 150ms;
   animation-timing-function: ease;
 }
 
 ::view-transition-new(root) {
-  animation-duration: 260ms;
+  animation-duration: 220ms;
   animation-timing-function: var(--ease-out);
-}
-
-/*
- * Sleeps' app icon travels between its home tile and its page. It is already on screen, so it
- * moves with ease-in-out, and it gets page-transition time (380ms) because it crosses most of
- * the viewport. Only the new snapshot is drawn: crossfading two copies of the same icon at two
- * sizes shows a ghost mid-flight.
- */
-::view-transition-group(sleeps-icon) {
-  animation-duration: 380ms;
-  animation-timing-function: var(--ease-in-out);
-}
-
-::view-transition-old(sleeps-icon) {
-  display: none;
-}
-
-::view-transition-new(sleeps-icon) {
-  animation: none;
 }
 
 /* Theme toggle thumb keeps sliding during the theme crossfade */
@@ -242,42 +223,21 @@ body {
   mix-blend-mode: normal;
 }
 
-@keyframes vt-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes vt-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-/* Reduced motion: keep opacity/colour feedback, drop movement */
+/* Reduced motion: nothing animates, fades and colour changes included */
 @media (prefers-reduced-motion: reduce) {
-  #toggle-thumb,
-  #theme-toggle-switch {
-    transition-duration: 0ms;
+  @view-transition {
+    navigation: none;
   }
 
-  .pressable {
-    transition:
-      color 150ms ease,
-      opacity 150ms ease;
+  .pressable,
+  .hover-underline::after,
+  #theme-toggle-switch,
+  #toggle-thumb {
+    transition: none;
   }
 
-  /* The icon doesn't travel: it fades in place with the rest of the page */
-  ::view-transition-group(sleeps-icon) {
-    animation: none;
-  }
-
-  ::view-transition-old(sleeps-icon) {
-    display: block;
-    animation: vt-fade-out 160ms ease both;
-  }
-
-  ::view-transition-new(sleeps-icon) {
-    animation: vt-fade-in 260ms ease both;
+  .pressable:active,
+  #theme-toggle-switch:active {
+    transform: none;
   }
 }

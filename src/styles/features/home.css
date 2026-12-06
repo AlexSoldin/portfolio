@@ -50,6 +50,17 @@
   padding: 2.25rem;
 }
 
+/* The rest of the heading comes up to full ink: the icon and heading are one link */
+.sleeps-head :is(h2, p) > span + span {
+  transition: color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sleeps-head:hover :is(h2, p) > span + span {
+    color: var(--foreground);
+  }
+}
+
 .sleeps-tile .caterpillar-slot {
   flex: 1;
   display: grid;
@@ -75,14 +86,12 @@
   }
 }
 
-@keyframes hero-enter-fade {
-  from {
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero-enter {
-    animation-name: hero-enter-fade;
+    animation: none;
+  }
+
+  .sleeps-head :is(h2, p) > span + span {
+    transition: none;
   }
 }

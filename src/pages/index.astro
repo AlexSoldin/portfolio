@@ -8,14 +8,17 @@ import "@/styles/features/home.css";
 ---
 
 <!-- The contact tile carries the social links, so the footer's copy of them is left off -->
-<BaseLayout title="Alex Soldin" showFooter={false}>
-  <!-- The entrance plays once per visit; runs before the tiles are parsed so it never flashes -->
+<BaseLayout title="Alex Soldin" showFooter={false} hasCaterpillar>
+  <!--
+    The entrance plays once per visit, and never when you arrive from another page of the site:
+    there the page transition already carries the arrival. Runs before the tiles are parsed so it never flashes.
+  -->
   <script is:inline>
-    if (sessionStorage.getItem("seen-intro")) {
+    const isFromSite = document.referrer && new URL(document.referrer).origin === location.origin;
+    if (sessionStorage.getItem("seen-intro") || isFromSite) {
       document.documentElement.classList.add("intro-seen");
-    } else {
-      sessionStorage.setItem("seen-intro", "1");
     }
+    sessionStorage.setItem("seen-intro", "1");
   </script>
   <main class="home-tiles relative z-10 flex-1">
     <HeroTile />

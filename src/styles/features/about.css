@@ -1,40 +1,34 @@
 /*
- * Tabs: every panel of a set sits in the same grid cell, so the set is always as tall as its
- * tallest panel and switching never moves the page. Inactive panels are hidden (and out of the
- * accessibility tree) with visibility, which lets the switch crossfade as an interruptible transition.
+ * Tabs: only the selected panel is displayed, so the set is as tall as what you're reading and a
+ * short panel never sits above a gap left for a long one (stacked on a phone, that gap was most of
+ * a screen). Switching moves what's below, but you caused it. The new panel fades up on entry
+ * (@starting-style); the old one leaves at once, quieter than the arrival.
  */
-.tab-panels {
-  display: grid;
-}
-
 .tab-content {
-  grid-area: 1 / 1;
-  visibility: hidden;
-  opacity: 0;
-  translate: 0 4px;
-  transition:
-    opacity 150ms ease,
-    translate 150ms var(--ease-out),
-    visibility 0s linear 150ms;
+  display: none;
 }
 
-#tab-intro:checked ~ div #content-intro,
-#tab-background:checked ~ div #content-background,
 #tab-locations:checked ~ div #content-locations,
 #tab-interests:checked ~ div #content-interests,
 #tab-toolkit:checked ~ div #content-toolkit {
-  visibility: visible;
+  display: grid;
   opacity: 1;
   translate: 0 0;
   transition:
-    opacity 220ms var(--ease-out) 60ms,
-    translate 220ms var(--ease-out) 60ms,
-    visibility 0s;
+    opacity 220ms var(--ease-out),
+    translate 220ms var(--ease-out);
+}
+
+@starting-style {
+  #tab-locations:checked ~ div #content-locations,
+  #tab-interests:checked ~ div #content-interests,
+  #tab-toolkit:checked ~ div #content-toolkit {
+    opacity: 0;
+    translate: 0 4px;
+  }
 }
 
 /* Selected tab */
-#tab-intro:checked ~ div label[for="tab-intro"],
-#tab-background:checked ~ div label[for="tab-background"],
 #tab-locations:checked ~ div label[for="tab-locations"],
 #tab-interests:checked ~ div label[for="tab-interests"],
 #tab-toolkit:checked ~ div label[for="tab-toolkit"] {
@@ -43,12 +37,10 @@
 }
 
 /* Keyboard focus: radios are visually hidden, so ring the matching label */
-#tab-intro:focus-visible ~ div label[for="tab-intro"],
-#tab-background:focus-visible ~ div label[for="tab-background"],
 #tab-locations:focus-visible ~ div label[for="tab-locations"],
 #tab-interests:focus-visible ~ div label[for="tab-interests"],
 #tab-toolkit:focus-visible ~ div label[for="tab-toolkit"] {
-  outline: 1px solid var(--foreground);
+  outline: 2px solid var(--foreground);
   outline-offset: 4px;
 }
 
@@ -62,33 +54,18 @@
     position: relative;
   }
 
-  #tab-intro:checked ~ div label[for="tab-intro"],
-  #tab-background:checked ~ div label[for="tab-background"] {
-    anchor-name: --story-tab;
-  }
-
   #tab-locations:checked ~ div label[for="tab-locations"],
   #tab-interests:checked ~ div label[for="tab-interests"],
   #tab-toolkit:checked ~ div label[for="tab-toolkit"] {
     anchor-name: --orbit-tab;
-  }
-
-  .story-tabs .tab-indicator {
-    position-anchor: --story-tab;
+    border-bottom-color: transparent;
   }
 
   .orbit-tabs .tab-indicator {
     position-anchor: --orbit-tab;
   }
 
-  #tab-intro:checked ~ div label[for="tab-intro"],
-  #tab-background:checked ~ div label[for="tab-background"],
-  #tab-locations:checked ~ div label[for="tab-locations"],
-  #tab-interests:checked ~ div label[for="tab-interests"],
-  #tab-toolkit:checked ~ div label[for="tab-toolkit"] {
-    border-bottom-color: transparent;
-  }
-
+  /* left/right, not a transform: anchor positioning gives no transform route, and it's one 2px bar */
   .tab-indicator {
     display: block;
     position: absolute;
@@ -104,12 +81,11 @@
   }
 }
 
-/* Reduced motion: the panels still crossfade, nothing moves */
+/* Reduced motion: panels and the underline switch without animating */
 @media (prefers-reduced-motion: reduce) {
-  .tab-content {
-    translate: none;
-  }
-
+  #tab-locations:checked ~ div #content-locations,
+  #tab-interests:checked ~ div #content-interests,
+  #tab-toolkit:checked ~ div #content-toolkit,
   .tab-indicator {
     transition: none;
   }
