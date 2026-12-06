@@ -15,7 +15,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
       <div class="grid grid-cols-1 md:grid-cols-2 gap-12 pt-12 border-t border-(--border)">
         <div>
           <SectionLabel text="Email" />
-          <div class="flex items-center gap-2">
+          <div class="flex min-h-11 items-center gap-2">
             <a
               class="pressable inline-block text-2xl md:text-3xl font-serif italic hover:text-(--muted)"
               href={`mailto:${email}`}
@@ -42,6 +42,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
                     rel="noopener noreferrer"
                   >
                     {social.name}
+                    <span class="sr-only">(opens in a new tab)</span>
                   </a>
                 </li>
               ))

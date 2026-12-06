@@ -19,7 +19,6 @@ const left = total - filled;
   data-total={total}
   data-filled={filled}
   data-done={left === 0 ? "" : undefined}
-  aria-label="Fill in tonight’s sleep"
 >
   <svg viewBox={drawing.viewBox} aria-hidden="true">
     <g set:html={drawing.legs} />
@@ -47,15 +46,17 @@ const left = total - filled;
     }
   </span>
   <span class="hint" data-hint>{left === 0 ? "Tap to start again" : "Tap to sleep"}</span>
-  <span class="sr-only" aria-live="polite"></span>
 </button>
+<!-- Beside the button, not in it: a live region inside a button is often not announced. The button's
+     own name is its count and hint, so focusing it reads "4 sleeps to go, Tap to sleep". -->
+<span class="sr-only" aria-live="polite"></span>
 
 <script>
   document.querySelectorAll<HTMLButtonElement>(".caterpillar").forEach((caterpillar) => {
     const segments = [...caterpillar.querySelectorAll<SVGGElement>(".segment")];
     const count = caterpillar.querySelector<HTMLElement>("[data-count]");
     const hint = caterpillar.querySelector<HTMLElement>("[data-hint]");
-    const status = caterpillar.querySelector<HTMLElement>("[aria-live]");
+    const status = caterpillar.nextElementSibling;
     const total = Number(caterpillar.dataset.total);
 
     caterpillar.addEventListener("click", () => {
@@ -87,6 +88,11 @@ const left = total - filled;
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
+  }
+
+  /* A large surface presses less than a small control */
+  .caterpillar:active {
+    transform: scale(0.98);
   }
 
   .caterpillar:focus-visible {
@@ -190,12 +196,15 @@ const left = total - filled;
     color: var(--muted);
   }
 
-  /* Reduced motion: rings and the hat fade in place */
+  /* Reduced motion: rings and the hat appear without moving or fading */
   @media (prefers-reduced-motion: reduce) {
     .segment,
     .hat {
-      scale: 1;
-      translate: none;
+      transition: none;
+    }
+
+    .caterpillar:active {
+      transform: none;
     }
   }
 </style>

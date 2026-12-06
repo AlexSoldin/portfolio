@@ -7,18 +7,20 @@ import { sleeps } from "@/data/projects";
 import { Image } from "astro:assets";
 ---
 
+<!-- The tile opens into the Sleeps page; the icon and heading are the link, so the motion starts where you tap -->
 <Tile class="sleeps-tile" index={1}>
-  <div class="flex items-center gap-[0.9rem]">
+  <a class="sleeps-head pressable flex items-center gap-[0.9rem]" href={`/projects/${sleeps.slug}`}>
+    <!-- Same 144px file as the Sleeps page, so both ends of the transition are one cached image -->
     <Image
       src={sleeps.icon}
       alt=""
-      width={80}
-      height={80}
+      width={144}
+      height={144}
+      loading="eager"
       class="size-10 shrink-0 rounded-[0.6rem] shadow-[0_0_0_1px_var(--border)]"
-      style="view-transition-name: sleeps-icon"
     />
     <TwoTone lead={`${sleeps.name}.`} rest={` ${sleeps.tagline}`} as="h2" />
-  </div>
+  </a>
   <div class="caterpillar-slot">
     <Caterpillar total={9} filled={5} />
   </div>

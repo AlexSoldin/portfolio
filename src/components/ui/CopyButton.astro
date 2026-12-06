@@ -10,19 +10,24 @@ interface Props {
 const { text, label, copiedLabel } = Astro.props;
 ---
 
-<!-- Hidden until the script finds a clipboard to write to -->
-<button
-  type="button"
-  class="copy-button pressable grid place-items-center size-11 shrink-0 cursor-pointer text-(--muted) hover:text-(--foreground)"
-  data-copy={text}
-  data-copied-label={copiedLabel}
-  aria-label={label}
-  hidden
->
-  <Icon name="copy" class="icon-copy size-5" />
-  <Icon name="check" class="icon-check size-5" />
-  <span class="sr-only" aria-live="polite"></span>
-</button>
+<!--
+  Hidden until the script finds a clipboard to write to. The status sits beside the button, not in
+  it: a live region inside a button is often not announced, and it can show "Couldn't copy".
+-->
+<span class="copy relative inline-grid shrink-0">
+  <button
+    type="button"
+    class="copy-button pressable grid place-items-center size-11 cursor-pointer text-(--muted) hover:text-(--foreground)"
+    data-copy={text}
+    data-copied-label={copiedLabel}
+    aria-label={label}
+    hidden
+  >
+    <Icon name="copy" class="icon-copy size-5" />
+    <Icon name="check" class="icon-check size-5" />
+  </button>
+  <span class="copy-status sr-only" role="status"></span>
+</span>
 
 <style>
   .copy-button[hidden] {
@@ -51,39 +56,62 @@ const { text, label, copiedLabel } = Astro.props;
     filter: blur(0);
   }
 
+  /* The browser refused the clipboard: say so under the button, where the eye already is */
+  .copy-status[data-failed] {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: max-content;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    translate: -50% 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .copy-button :global(.icon-check),
-    .copy-button[data-copied] :global(.icon-copy) {
-      scale: 1;
-      filter: none;
+    .copy-button :global(svg) {
+      transition: none;
     }
   }
 </style>
 
 <script>
-  const COPIED_MS = 2000;
+  const STATUS_MS = 2000;
 
-  document.querySelectorAll<HTMLButtonElement>(".copy-button").forEach((button) => {
-    if (!navigator.clipboard) return;
+  document.querySelectorAll<HTMLElement>(".copy").forEach((copy) => {
+    const button = copy.querySelector<HTMLButtonElement>(".copy-button");
+    const status = copy.querySelector<HTMLElement>(".copy-status");
+    if (!button || !status || !navigator.clipboard) return;
     button.hidden = false;
 
-    const status = button.querySelector<HTMLElement>("[aria-live]");
     let reset: number | undefined;
+
+    function show(message: string, hasFailed: boolean) {
+      if (!button || !status) return;
+      status.textContent = message;
+      status.toggleAttribute("data-failed", hasFailed);
+      button.toggleAttribute("data-copied", !hasFailed);
+      window.clearTimeout(reset);
+      reset = window.setTimeout(() => {
+        status.textContent = "";
+        status.removeAttribute("data-failed");
+        button.removeAttribute("data-copied");
+      }, STATUS_MS);
+    }
 
     button.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        show(button.dataset.copiedLabel ?? "", false);
       } catch {
-        // The browser refused the clipboard; the email link beside the button still works
-        return;
+        show("Couldn’t copy", true);
       }
-      button.dataset.copied = "";
-      if (status) status.textContent = button.dataset.copiedLabel ?? "";
-      window.clearTimeout(reset);
-      reset = window.setTimeout(() => {
-        delete button.dataset.copied;
-        if (status) status.textContent = "";
-      }, COPIED_MS);
     });
   });
 </script>

@@ -14,11 +14,9 @@ const { title, navClass = "", class: className = "mb-12" } = Astro.props;
   <h2 class="text-label text-(--muted) mb-6 md:mb-0">
     {title}
   </h2>
+  <!-- Padding on every side gives the focus ring and hit areas room inside the scroller -->
   <div
-    class:list={[
-      "tab-row flex gap-8 md:gap-12 py-3 -my-3 scrollbar-hide overflow-x-auto",
-      navClass,
-    ]}
+    class:list={["tab-row flex gap-8 md:gap-12 p-3 -m-3 scrollbar-hide overflow-x-auto", navClass]}
   >
     <slot />
     <span class="tab-indicator" aria-hidden="true"></span>

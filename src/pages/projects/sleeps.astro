@@ -10,7 +10,7 @@ import "@/styles/features/project.css";
 const [listShot, detailShot] = sleeps.screenshots;
 ---
 
-<BaseLayout title={sleeps.name} description={sleeps.line}>
+<BaseLayout title={sleeps.name} description={sleeps.line} hasCaterpillar>
   <main class="relative z-10 flex-1 px-6 pt-16 pb-16">
     <div class="w-full max-w-5xl mx-auto">
       <div class="flex items-center gap-6">
@@ -19,8 +19,9 @@ const [listShot, detailShot] = sleeps.screenshots;
           alt=""
           width={144}
           height={144}
+          loading="eager"
+          fetchpriority="high"
           class="size-18 shrink-0 rounded-[1.05rem] shadow-[0_0_0_1px_var(--border)]"
-          style="view-transition-name: sleeps-icon"
         />
         <div>
           <h1 class="font-serif italic text-[clamp(3rem,8vw,5rem)] leading-[0.95]">
