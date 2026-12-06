@@ -1,0 +1,85 @@
+---
+// Where I've been, what I use and what I do off the clock, as one ledger under the story
+import LedgerRow from "@/components/features/about/LedgerRow.astro";
+import LedgerSection from "@/components/features/about/LedgerSection.astro";
+import { locations, offTheClock, tools } from "@/data/about";
+import { Image } from "astro:assets";
+---
+
+<section class="py-16 md:py-24 space-y-16 md:space-y-20">
+  <LedgerSection title="Where I've been">
+    <dl>
+      {
+        locations.map((loc) => (
+          <LedgerRow>
+            <Fragment slot="key">{loc.period}</Fragment>
+            <p
+              class:list={[
+                "text-lg leading-snug",
+                loc.isActive ? "text-(--foreground)" : "text-(--foreground)/70",
+              ]}
+            >
+              {loc.location}
+            </p>
+            <p class="text-sm text-(--muted) mt-1">
+              {loc.organization}, {loc.role.toLowerCase()}
+            </p>
+          </LedgerRow>
+        ))
+      }
+    </dl>
+  </LedgerSection>
+
+  <LedgerSection title="What I use">
+    <dl>
+      {
+        tools.map((row) => (
+          <LedgerRow isCentered>
+            <Fragment slot="key">
+              {row.project ? (
+                <a
+                  class="pressable tap-target inline-flex items-center gap-2.5 text-(--foreground) hover-underline"
+                  href={`/projects/${row.project.slug}`}
+                >
+                  <Image
+                    src={row.project.icon}
+                    alt=""
+                    width={144}
+                    height={144}
+                    class="size-6 shrink-0 rounded-[0.4rem] shadow-[0_0_0_1px_var(--border)]"
+                  />
+                  {row.label}
+                </a>
+              ) : (
+                row.label
+              )}
+            </Fragment>
+            <p class="text-lg leading-snug text-(--foreground) text-pretty">
+              {row.items.join(", ")}
+            </p>
+          </LedgerRow>
+        ))
+      }
+    </dl>
+  </LedgerSection>
+
+  <LedgerSection title="Off the clock">
+    <!-- Separate items, not a sentence, so each one's capital reads as the start of an item -->
+    <ul
+      class="flex flex-wrap gap-x-3 gap-y-1 text-lg font-light leading-relaxed text-(--foreground)/80"
+    >
+      {
+        offTheClock.map((item, i) => (
+          <li class="flex gap-3">
+            {item}
+            {i < offTheClock.length - 1 && (
+              <span aria-hidden="true" class="text-(--muted)">
+                ·
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </LedgerSection>
+</section>
