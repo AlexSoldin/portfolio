@@ -25,9 +25,6 @@ Disallow: /
 User-agent: cohere-ai
 Disallow: /
 
-User-agent: PerplexityBot
-Disallow: /
-
 # Search-style AI retrieval (cite, don't train) is allowed.
 User-agent: OAI-SearchBot
 Allow: /
@@ -35,7 +32,16 @@ Allow: /
 User-agent: ChatGPT-User
 Allow: /
 
+User-agent: PerplexityBot
+Allow: /
+
 User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
 Allow: /
 
 # Content Signals — per-use preferences (contentsignals.org).

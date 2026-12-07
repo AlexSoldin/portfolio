@@ -1,0 +1,3 @@
+# Workers static assets apply these before serving a file.
+# The sitemap integration writes sitemap-index.xml; send the conventional path there.
+/sitemap.xml /sitemap-index.xml 301
