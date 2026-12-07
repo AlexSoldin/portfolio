@@ -7,7 +7,11 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
 <!-- The social links are this page's content, so the footer's copy of them is left off -->
-<BaseLayout title="Get in touch" showFooter={false}>
+<BaseLayout
+  title="Get in touch"
+  description="Get in touch with Alex Soldin by email or on GitHub, LinkedIn, X and Instagram."
+  showFooter={false}
+>
   <main class="relative z-10 flex-1 flex flex-col items-center px-6 pt-16 pb-16">
     <div class="w-full max-w-5xl mx-auto">
       <PageHero title="Get in touch" showBorder={false} />
