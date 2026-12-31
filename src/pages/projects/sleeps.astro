@@ -25,7 +25,11 @@ const shotPreloads = await Promise.all(
 );
 ---
 
-<BaseLayout title={sleeps.name} description={sleeps.line} hasCaterpillar>
+<BaseLayout
+  title="Sleeps, a shared countdown app for iPhone"
+  description="Sleeps is a shared countdown app for iPhone by Alex Soldin. Each countdown is a hand-drawn caterpillar with one circle per sleep. Why it exists and how it’s built."
+  hasCaterpillar
+>
   {
     shotPreloads.map((shot) => (
       <link

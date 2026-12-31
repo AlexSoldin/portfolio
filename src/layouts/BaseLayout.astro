@@ -15,12 +15,12 @@ interface Props {
 
 const {
   title,
-  description = "Alex Soldin, a software engineer in Amsterdam. First, understand the problem. Then, build what matters.",
+  description = "Alex Soldin is a software engineer in Amsterdam, founding engineer at Coolset and the maker of Sleeps, a shared countdown app for iPhone.",
   showFooter = true,
   hasCaterpillar = false,
 } = Astro.props;
 
-const fullTitle = title ? `${title} · Alex Soldin` : "Alex Soldin";
+const fullTitle = title ? `${title} · Alex Soldin` : "Alex Soldin · Software engineer in Amsterdam";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/og.png", Astro.site);
 
@@ -41,10 +41,12 @@ const structuredData = {
       "@id": `${home}#person`,
       name: "Alex Soldin",
       url: home,
-      jobTitle: "Software engineer",
+      jobTitle: "Founding engineer",
+      worksFor: { "@type": "Organization", name: "Coolset", url: "https://coolset.com" },
+      alumniOf: { "@type": "CollegeOrUniversity", name: "University of Cape Town" },
       homeLocation: { "@type": "Place", name: "Amsterdam" },
       sameAs: socials
-        .filter((social) => social.name === "GitHub" || social.name === "LinkedIn")
+        .filter((social) => social.name !== "Buy me a coffee")
         .map((social) => social.href),
     },
   ],
