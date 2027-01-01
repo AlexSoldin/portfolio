@@ -24,7 +24,7 @@ pnpm cf:preview       # Build and preview with Wrangler
 
 ## Architecture
 
-This is an Astro 6 portfolio site deployed to Cloudflare Workers. Every page is prerendered (static output; the Cloudflare adapter stays for any future `prerender = false` route), so pages and optimised images are served as static assets. Response headers live in `public/_headers`, not middleware. It ships no client framework: every component is `.astro`, and the only client JS is three small scripts: the theme toggle in `Header.astro`, the copy button in `CopyButton.astro` and the tap-to-fill caterpillar in `Caterpillar.astro`.
+This is an Astro 6 portfolio site deployed to Cloudflare Workers. Every page is prerendered (static output; the Cloudflare adapter stays for any future `prerender = false` route), so pages and optimised images are served as static assets. Response headers live in `public/_headers`, not middleware. It ships no client framework: every component is `.astro`, and the only client JS is four small scripts: the theme toggle in `Header.astro`, the copyright year in `Footer.astro`, the copy button in `CopyButton.astro` and the tap-to-fill caterpillar in `Caterpillar.astro`.
 
 **Tech stack:** Astro 6, TypeScript (strict), Tailwind CSS 4, plain CSS for motion.
 
